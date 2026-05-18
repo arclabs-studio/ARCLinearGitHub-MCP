@@ -51,8 +51,17 @@ class TestValidateCommitMessage:
     def test_valid_all_commit_types(self) -> None:
         """Test all valid commit types."""
         commit_types = [
-            "feat", "fix", "docs", "style", "refactor",
-            "perf", "test", "chore", "build", "ci", "revert",
+            "feat",
+            "fix",
+            "docs",
+            "style",
+            "refactor",
+            "perf",
+            "test",
+            "chore",
+            "build",
+            "ci",
+            "revert",
         ]
 
         for commit_type in commit_types:
@@ -126,9 +135,7 @@ class TestParseCommitMessage:
 
     def test_parse_full_message(self) -> None:
         """Test parsing a complete commit message."""
-        commit_type, scope, subject = parse_commit_message(
-            "feat(search): add restaurant filtering"
-        )
+        commit_type, scope, subject = parse_commit_message("feat(search): add restaurant filtering")
 
         assert commit_type == "feat"
         assert scope == "search"
@@ -202,8 +209,17 @@ class TestGenerateCommitMessage:
     def test_generate_all_types(self) -> None:
         """Test generating with all valid types."""
         commit_types = [
-            "feat", "fix", "docs", "style", "refactor",
-            "perf", "test", "chore", "build", "ci", "revert",
+            "feat",
+            "fix",
+            "docs",
+            "style",
+            "refactor",
+            "perf",
+            "test",
+            "chore",
+            "build",
+            "ci",
+            "revert",
         ]
 
         for commit_type in commit_types:

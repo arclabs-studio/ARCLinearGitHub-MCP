@@ -52,9 +52,7 @@ COMMIT_PATTERN: Final[str] = (
 ISSUE_ID_PATTERN: Final[str] = r"^[A-Z]+-\d+$"
 
 # PR title patterns
-PR_TITLE_PATTERN: Final[str] = (
-    r"^(Feature|Bugfix|Hotfix|Docs|Spike|Release)/([A-Z]+-\d+):\s+(.+)$"
-)
+PR_TITLE_PATTERN: Final[str] = r"^(Feature|Bugfix|Hotfix|Docs|Spike|Release)/([A-Z]+-\d+):\s+(.+)$"
 
 # Branch type to PR title prefix mapping
 BRANCH_TO_PR_PREFIX: Final[dict[str, str]] = {

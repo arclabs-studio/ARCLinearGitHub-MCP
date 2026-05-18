@@ -144,9 +144,7 @@ def generate_branch_name(
 
     # Validate issue ID format if provided
     if issue_id and not re.match(ISSUE_ID_PATTERN, issue_id):
-        raise ValueError(
-            f"Invalid issue ID format '{issue_id}'. Expected format: PROJECT-123"
-        )
+        raise ValueError(f"Invalid issue ID format '{issue_id}'. Expected format: PROJECT-123")
 
     # Normalize description
     normalized_description = _normalize_description(description)
