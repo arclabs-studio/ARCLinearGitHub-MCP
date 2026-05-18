@@ -14,8 +14,8 @@ import os
 ///
 /// Configure a custom `URLSession` with `configuration.protocolClasses = [StubURLProtocol.self]`,
 /// then call `register(_:)` from the test to supply the response factory.
-final class StubURLProtocol: URLProtocol, @unchecked Sendable {
-    typealias Handler = @Sendable (URLRequest) -> Result<(HTTPURLResponse, Data), Error>
+public final class StubURLProtocol: URLProtocol, @unchecked Sendable {
+    public typealias Handler = @Sendable (URLRequest) -> Result<(HTTPURLResponse, Data), Error>
 
     // MARK: Static state
 
@@ -23,25 +23,25 @@ final class StubURLProtocol: URLProtocol, @unchecked Sendable {
 
     // MARK: Static API
 
-    static func register(_ handler: @escaping Handler) {
+    public static func register(_ handler: @escaping Handler) {
         handlerLock.withLock { $0 = handler }
     }
 
-    static func reset() {
+    public static func reset() {
         handlerLock.withLock { $0 = nil }
     }
 
     // MARK: URLProtocol overrides
 
-    override class func canInit(with _: URLRequest) -> Bool {
+    override public class func canInit(with _: URLRequest) -> Bool {
         true
     }
 
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest {
+    override public class func canonicalRequest(for request: URLRequest) -> URLRequest {
         request
     }
 
-    override func startLoading() {
+    override public func startLoading() {
         guard let handler = Self.handlerLock.withLock({ $0 }) else {
             client?.urlProtocol(self, didFailWithError: URLError(.cancelled))
             return
@@ -56,13 +56,13 @@ final class StubURLProtocol: URLProtocol, @unchecked Sendable {
         }
     }
 
-    override func stopLoading() {}
+    override public func stopLoading() {}
 }
 
 // MARK: - Session factory
 
-enum StubURLSession {
-    static func make() -> URLSession {
+public enum StubURLSession {
+    public static func make() -> URLSession {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [StubURLProtocol.self]
         return URLSession(configuration: config)

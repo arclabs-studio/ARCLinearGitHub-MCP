@@ -45,13 +45,13 @@ build-release:
 	@swift build -c release --product arc-mcp
 
 test:
-	@swift test
+	@swift test --no-parallel
 
 test-parallel:
 	@swift test --parallel
 
 coverage:
-	@swift test --enable-code-coverage
+	@swift test --no-parallel --enable-code-coverage
 
 docs:
 	@swift package generate-documentation --target ARCMCPCore
