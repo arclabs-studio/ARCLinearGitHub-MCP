@@ -6,7 +6,7 @@ Commit format:
 Types: feat, fix, docs, style, refactor, perf, test, chore, build, ci, revert
 
 Examples:
-    - feat(search): add restaurant filtering
+    - feat(auth): add user authentication
     - fix(map): resolve annotation crash
     - docs(readme): update installation steps
     - refactor: simplify auth flow
@@ -101,7 +101,11 @@ def validate_commit_message(message: str) -> CommitValidationResult:
             scope=scope,
             subject=subject,
             error="Subject should start with lowercase letter",
-            suggestions=[f"{commit_type}({scope}): {subject[0].lower()}{subject[1:]}" if scope else f"{commit_type}: {subject[0].lower()}{subject[1:]}"],
+            suggestions=[
+                f"{commit_type}({scope}): {subject[0].lower()}{subject[1:]}"
+                if scope
+                else f"{commit_type}: {subject[0].lower()}{subject[1:]}"
+            ],
         )
 
     # Validate subject doesn't end with period
@@ -112,7 +116,11 @@ def validate_commit_message(message: str) -> CommitValidationResult:
             scope=scope,
             subject=subject,
             error="Subject should not end with a period",
-            suggestions=[f"{commit_type}({scope}): {subject[:-1]}" if scope else f"{commit_type}: {subject[:-1]}"],
+            suggestions=[
+                f"{commit_type}({scope}): {subject[:-1]}"
+                if scope
+                else f"{commit_type}: {subject[:-1]}"
+            ],
         )
 
     return CommitValidationResult(
@@ -232,7 +240,7 @@ def _generate_suggestions(message: str) -> list[str]:
     # Check for common patterns and try to fix them
     for commit_type in COMMIT_TYPES:
         if cleaned.lower().startswith(commit_type):
-            rest = cleaned[len(commit_type):].strip()
+            rest = cleaned[len(commit_type) :].strip()
             if rest.startswith(":"):
                 rest = rest[1:].strip()
             if rest.startswith("-"):
@@ -268,7 +276,7 @@ def _normalize_subject(message: str) -> str:
     # Remove any existing type prefixes
     for commit_type in COMMIT_TYPES:
         if message.lower().startswith(commit_type):
-            message = message[len(commit_type):].strip()
+            message = message[len(commit_type) :].strip()
             if message.startswith(":"):
                 message = message[1:].strip()
             break

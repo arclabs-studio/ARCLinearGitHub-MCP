@@ -204,8 +204,14 @@ def register_github_tools(mcp: FastMCP) -> None:
             # Build PR body with Linear link if issue_id provided
             pr_body = body or ""
             if issue_id:
-                linear_link = f"\n\n---\nLinear Issue: [{issue_id}](https://linear.app/issue/{issue_id})"
-                pr_body = pr_body + linear_link if pr_body else f"Linear Issue: [{issue_id}](https://linear.app/issue/{issue_id})"
+                linear_link = (
+                    f"\n\n---\nLinear Issue: [{issue_id}](https://linear.app/issue/{issue_id})"
+                )
+                pr_body = (
+                    pr_body + linear_link
+                    if pr_body
+                    else f"Linear Issue: [{issue_id}](https://linear.app/issue/{issue_id})"
+                )
 
             # Create the PR
             pr = await client.create_pull_request(

@@ -61,11 +61,11 @@ class TestGetClient:
 class TestResolveClientForTeam:
     @pytest.mark.asyncio
     async def test_found_in_first_workspace(self, registry: WorkspaceRegistry) -> None:
-        mock_team = Team(id="team-1", name="iOS App", key="FAVRES")
+        mock_team = Team(id="team-1", name="Test Project", key="PROJ")
         ios_client = registry.get_client("ios")
         ios_client.get_team_by_key = AsyncMock(return_value=mock_team)
 
-        client = await registry.resolve_client_for_team("FAVRES")
+        client = await registry.resolve_client_for_team("PROJ")
         assert client._api_key == "lin_api_ios"
 
     @pytest.mark.asyncio
@@ -83,15 +83,15 @@ class TestResolveClientForTeam:
 
     @pytest.mark.asyncio
     async def test_uses_cache_on_second_call(self, registry: WorkspaceRegistry) -> None:
-        mock_team = Team(id="team-1", name="iOS App", key="FAVRES")
+        mock_team = Team(id="team-1", name="Test Project", key="PROJ")
         ios_client = registry.get_client("ios")
         ios_client.get_team_by_key = AsyncMock(return_value=mock_team)
 
-        await registry.resolve_client_for_team("FAVRES")
+        await registry.resolve_client_for_team("PROJ")
         # Reset to verify cache is used (no more calls)
         ios_client.get_team_by_key.reset_mock()
 
-        client = await registry.resolve_client_for_team("FAVRES")
+        client = await registry.resolve_client_for_team("PROJ")
         assert client._api_key == "lin_api_ios"
         ios_client.get_team_by_key.assert_not_called()
 
@@ -110,11 +110,11 @@ class TestResolveClientForTeam:
 class TestResolveClientForIssue:
     @pytest.mark.asyncio
     async def test_extracts_team_key(self, registry: WorkspaceRegistry) -> None:
-        mock_team = Team(id="team-1", name="iOS App", key="FAVRES")
+        mock_team = Team(id="team-1", name="Test Project", key="PROJ")
         ios_client = registry.get_client("ios")
         ios_client.get_team_by_key = AsyncMock(return_value=mock_team)
 
-        client = await registry.resolve_client_for_issue("FAVRES-123")
+        client = await registry.resolve_client_for_issue("PROJ-123")
         assert client._api_key == "lin_api_ios"
 
     @pytest.mark.asyncio

@@ -3,6 +3,7 @@
 [![Python](https://img.shields.io/badge/Python-3.12+-blue.svg)](https://python.org)
 [![MCP](https://img.shields.io/badge/MCP-FastMCP-green.svg)](https://modelcontextprotocol.io)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Status](https://img.shields.io/badge/Status-Beta-orange.svg)](#)
 
 MCP Server that integrates Linear and GitHub for seamless development workflows.
 
@@ -10,6 +11,13 @@ MCP Server that integrates Linear and GitHub for seamless development workflows.
 - **Convention Enforcement** - Automatic branch, commit, and PR naming validation
 - **Workflow Automation** - Create issues and branches in one command
 - **AI-Native** - Designed for Claude Desktop and Claude Code integration
+
+> **Positioning.** This is a complementary orchestration + naming-standards
+> layer on top of the official Linear and GitHub MCPs. It is not a replacement
+> for them — it adds the cross-API tools (e.g. `workflow_start_feature`) and
+> the team-convention validators that the standalone MCPs cannot provide on
+> their own. Fork [`src/arc_linear_github_mcp/config/standards.py`](src/arc_linear_github_mcp/config/standards.py)
+> to adopt your own branch, commit, and PR conventions.
 
 ---
 
@@ -40,63 +48,122 @@ LinearGitHub-MCP is a Model Context Protocol (MCP) Server that bridges Linear (i
 
 ## Installation
 
-### 1. Clone the Repository
+> **Beta status.** `0.2.0b1` is a public beta. The package is published as a
+> [PEP 440 pre-release](https://peps.python.org/pep-0440/#pre-releases), so a
+> bare `pip install arc-linear-github-mcp` will **not** pick it up — pin the
+> version explicitly or pass `--pre`. See [Beta-pinned install](#beta-pinned-install).
+> File feedback at [GitHub Issues](https://github.com/arclabs-studio/ARCLinearGitHub-MCP/issues).
 
-```bash
-git clone https://github.com/arclabs-studio/ARCLinearGitHub-MCP.git
-cd ARCLinearGitHub-MCP
-```
+### Quick install (recommended)
 
-### 2. Install Dependencies
-
-```bash
-uv sync
-```
-
-### 3. Configure Environment
-
-```bash
-cp .env.example .env
-```
-
-Edit `.env` with your credentials:
-
-```bash
-# Linear API
-LINEAR_API_KEY=lin_api_xxxxxxxxxxxxx
-
-# GitHub API
-GITHUB_TOKEN=ghp_xxxxxxxxxxxxx
-GITHUB_ORG=your-github-org
-
-# Default Project (used when no project/repo is specified)
-DEFAULT_PROJECT=YOUR_PROJECT_KEY
-DEFAULT_REPO=your-repo-name
-```
-
-> **Note:** All three configuration fields (`GITHUB_ORG`, `DEFAULT_PROJECT`, `DEFAULT_REPO`) are required. The server will fail to start with a clear error if any are missing.
-
-### 4. Integrate with Claude
+The server ships as a Python package on PyPI. The cleanest way to run it is via
+[`uvx`](https://docs.astral.sh/uv/concepts/tools/), which downloads the package
+into an isolated environment on first use — no clone, no virtualenv, no path
+hardcoding.
 
 #### Claude Desktop
 
-Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
+Edit `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)
+or `%APPDATA%\Claude\claude_desktop_config.json` (Windows):
 
 ```json
 {
   "mcpServers": {
-    "Linear-GitHub Workflow": {
-      "command": "/absolute/path/to/ARCLinearGitHub-MCP/.venv/bin/python",
-      "args": ["-m", "arc_linear_github_mcp.server"],
-      "cwd": "/absolute/path/to/ARCLinearGitHub-MCP"
+    "linear-github": {
+      "command": "uvx",
+      "args": ["--prerelease=allow", "arc-linear-github-mcp"],
+      "env": {
+        "LINEAR_API_KEY": "lin_api_xxxxxxxxxxxxx",
+        "GITHUB_TOKEN": "ghp_xxxxxxxxxxxxx",
+        "GITHUB_ORG": "your-github-org",
+        "DEFAULT_PROJECT": "PROJ",
+        "DEFAULT_REPO": "your-repo-name"
+      }
     }
   }
 }
 ```
 
+Restart Claude Desktop. The Linear and GitHub tools will appear in the tools
+panel.
+
 #### Claude Code
 
-The MCP is automatically available when working within the project directory, or configure it globally in your Claude Code settings.
+```bash
+claude mcp add linear-github \
+  --env LINEAR_API_KEY=lin_api_xxxxxxxxxxxxx \
+  --env GITHUB_TOKEN=ghp_xxxxxxxxxxxxx \
+  --env GITHUB_ORG=your-github-org \
+  --env DEFAULT_PROJECT=PROJ \
+  --env DEFAULT_REPO=your-repo-name \
+  -- uvx --prerelease=allow arc-linear-github-mcp
+```
+
+#### Cursor
+
+Edit `~/.cursor/mcp.json` (or use the in-app MCP settings):
+
+```json
+{
+  "mcpServers": {
+    "linear-github": {
+      "command": "uvx",
+      "args": ["--prerelease=allow", "arc-linear-github-mcp"],
+      "env": {
+        "LINEAR_API_KEY": "lin_api_xxxxxxxxxxxxx",
+        "GITHUB_TOKEN": "ghp_xxxxxxxxxxxxx",
+        "GITHUB_ORG": "your-github-org",
+        "DEFAULT_PROJECT": "PROJ",
+        "DEFAULT_REPO": "your-repo-name"
+      }
+    }
+  }
+}
+```
+
+> **Required env vars.** `LINEAR_API_KEY`, `GITHUB_TOKEN`, `GITHUB_ORG`,
+> `DEFAULT_PROJECT`, and `DEFAULT_REPO` are all required. The server fails fast
+> at startup with a clear Pydantic error if any are missing. `LINEAR_WORKSPACES`
+> is optional and enables multi-workspace routing.
+
+### Beta-pinned install
+
+While `0.2.0b1` is a pre-release, drop `--prerelease=allow` from your client
+config only if you pin the version:
+
+```bash
+# pin to the exact beta
+uvx arc-linear-github-mcp==0.2.0b1
+
+# or, with pipx
+pipx install --pip-args="--pre" arc-linear-github-mcp
+```
+
+Once `0.2.0` (stable) ships, `uvx arc-linear-github-mcp` will Just Work without
+any flag.
+
+### From source (contributors)
+
+```bash
+git clone https://github.com/arclabs-studio/ARCLinearGitHub-MCP.git
+cd ARCLinearGitHub-MCP
+uv sync
+cp .env.example .env  # fill in credentials
+uv run arc-mcp        # or: uv run mcp dev src/arc_linear_github_mcp/server.py
+```
+
+Point Claude Desktop at the local checkout:
+
+```json
+{
+  "mcpServers": {
+    "linear-github": {
+      "command": "/absolute/path/to/ARCLinearGitHub-MCP/.venv/bin/arc-mcp",
+      "cwd": "/absolute/path/to/ARCLinearGitHub-MCP"
+    }
+  }
+}
+```
 
 ---
 
@@ -227,7 +294,7 @@ workflow_validate_commit_message("Added new search feature")
 **With Claude**:
 ```
 "Generate a branch name for bugfix on issue PROJ-456 about fixing the map crash"
-"Generate a commit message for adding restaurant filtering to the search module"
+"Generate a commit message for adding OAuth2 login to the auth module"
 ```
 
 **Tool calls**:
@@ -243,10 +310,10 @@ workflow_generate_branch_name(
 # Generate commit message
 workflow_generate_commit_message(
     commit_type="feat",
-    scope="search",
-    subject="Add restaurant filtering by cuisine type"
+    scope="auth",
+    subject="Add OAuth2 login flow"
 )
-# Returns: feat(search): add restaurant filtering by cuisine type
+# Returns: feat(auth): add oauth2 login flow
 ```
 
 ---

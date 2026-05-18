@@ -14,30 +14,30 @@ class TestValidateBranchName:
 
     def test_valid_feature_branch_with_issue(self) -> None:
         """Test valid feature branch with issue ID."""
-        result = validate_branch_name("feature/FAVRES-123-restaurant-search")
+        result = validate_branch_name("feature/PROJ-123-user-auth")
 
         assert result.is_valid
         assert result.branch_type == "feature"
-        assert result.issue_id == "FAVRES-123"
-        assert result.description == "restaurant-search"
+        assert result.issue_id == "PROJ-123"
+        assert result.description == "user-auth"
         assert result.error is None
 
     def test_valid_bugfix_branch_with_issue(self) -> None:
         """Test valid bugfix branch with issue ID."""
-        result = validate_branch_name("bugfix/FAVRES-456-map-crash")
+        result = validate_branch_name("bugfix/PROJ-456-map-crash")
 
         assert result.is_valid
         assert result.branch_type == "bugfix"
-        assert result.issue_id == "FAVRES-456"
+        assert result.issue_id == "PROJ-456"
         assert result.description == "map-crash"
 
     def test_valid_hotfix_branch(self) -> None:
         """Test valid hotfix branch."""
-        result = validate_branch_name("hotfix/FAVRES-789-auth-fix")
+        result = validate_branch_name("hotfix/PROJ-789-auth-fix")
 
         assert result.is_valid
         assert result.branch_type == "hotfix"
-        assert result.issue_id == "FAVRES-789"
+        assert result.issue_id == "PROJ-789"
 
     def test_valid_docs_branch_without_issue(self) -> None:
         """Test valid docs branch without issue ID."""
@@ -102,7 +102,7 @@ class TestValidateBranchName:
 
     def test_invalid_uppercase_description(self) -> None:
         """Test branch with uppercase in description."""
-        result = validate_branch_name("feature/FAVRES-123-RestaurantSearch")
+        result = validate_branch_name("feature/PROJ-123-UserAuth")
 
         assert not result.is_valid
 
@@ -121,12 +121,12 @@ class TestParseBranchName:
     def test_parse_full_branch(self) -> None:
         """Test parsing a complete branch name."""
         branch_type, issue_id, description = parse_branch_name(
-            "feature/FAVRES-123-restaurant-search"
+            "feature/PROJ-123-user-auth"
         )
 
         assert branch_type == "feature"
-        assert issue_id == "FAVRES-123"
-        assert description == "restaurant-search"
+        assert issue_id == "PROJ-123"
+        assert description == "user-auth"
 
     def test_parse_branch_without_issue(self) -> None:
         """Test parsing branch without issue ID."""
@@ -152,11 +152,11 @@ class TestGenerateBranchName:
         """Test generating branch name with issue ID."""
         result = generate_branch_name(
             branch_type="feature",
-            description="restaurant search",
-            issue_id="FAVRES-123",
+            description="user auth",
+            issue_id="PROJ-123",
         )
 
-        assert result == "feature/FAVRES-123-restaurant-search"
+        assert result == "feature/PROJ-123-user-auth"
 
     def test_generate_without_issue_id(self) -> None:
         """Test generating branch name without issue ID."""
@@ -171,11 +171,11 @@ class TestGenerateBranchName:
         """Test that description is normalized."""
         result = generate_branch_name(
             branch_type="feature",
-            description="Add Restaurant Search Feature!",
-            issue_id="FAVRES-123",
+            description="Add User Auth Feature!",
+            issue_id="PROJ-123",
         )
 
-        assert result == "feature/FAVRES-123-add-restaurant-search-feature"
+        assert result == "feature/PROJ-123-add-user-auth-feature"
 
     def test_generate_invalid_type_raises(self) -> None:
         """Test that invalid type raises ValueError."""

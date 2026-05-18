@@ -2,8 +2,16 @@
 
 from typing import Any
 
+import httpx
 from gql import Client, gql
+from gql.transport.exceptions import TransportQueryError, TransportServerError
 from gql.transport.httpx import HTTPXAsyncTransport
+from tenacity import (
+    AsyncRetrying,
+    retry_if_exception,
+    stop_after_attempt,
+    wait_exponential,
+)
 
 from arc_linear_github_mcp.models.linear import (
     CreateIssueRequest,
@@ -22,6 +30,23 @@ class LinearClientError(Exception):
     def __init__(self, message: str, errors: list[dict] | None = None):
         super().__init__(message)
         self.errors = errors or []
+
+
+def _is_retryable(exc: BaseException) -> bool:
+    """Return True if a Linear error is worth retrying (transient)."""
+    if isinstance(exc, httpx.TransportError):
+        return True
+    if isinstance(exc, TransportServerError):
+        # gql raises TransportServerError for 5xx; retry these
+        code = getattr(exc, "code", None)
+        if code is None or (isinstance(code, int) and 500 <= code < 600):
+            return True
+    if isinstance(exc, TransportQueryError):
+        # Linear rate-limit signals come through here; retry if the message hints at 429
+        msg = str(exc).lower()
+        if "rate" in msg and "limit" in msg:
+            return True
+    return False
 
 
 class LinearClient:
@@ -63,7 +88,10 @@ class LinearClient:
         return self._client
 
     async def _execute(self, query: str, variables: dict[str, Any] | None = None) -> dict:
-        """Execute a GraphQL query.
+        """Execute a GraphQL query with retry on transient failures.
+
+        Retries on 5xx server errors, rate-limit responses, and httpx transport
+        errors with exponential backoff (0.5s, 1s, 2s, max 3 attempts total).
 
         Args:
             query: GraphQL query string
@@ -73,13 +101,40 @@ class LinearClient:
             Query result data
 
         Raises:
-            LinearClientError: If the query fails
+            LinearClientError: If the query fails (after retries)
+        """
+        try:
+            async for attempt in AsyncRetrying(
+                retry=retry_if_exception(_is_retryable),
+                stop=stop_after_attempt(3),
+                wait=wait_exponential(multiplier=0.5, min=0.5, max=2.0),
+                reraise=True,
+            ):
+                with attempt:
+                    return await self._do_execute(query, variables)
+        except LinearClientError:
+            raise
+        except Exception as e:
+            raise LinearClientError(f"Linear API error: {e}") from e
+        raise LinearClientError("Linear request failed without response")
+
+    async def _do_execute(self, query: str, variables: dict[str, Any] | None = None) -> dict:
+        """Single GraphQL execution attempt — no retry.
+
+        Lets retryable transport exceptions propagate so tenacity can retry them.
+        Non-retryable exceptions are wrapped into LinearClientError immediately
+        so tenacity won't keep retrying a permanent failure.
         """
         client = await self._get_client()
         try:
             async with client as session:
-                result = await session.execute(gql(query), variable_values=variables)
-                return result
+                return await session.execute(gql(query), variable_values=variables)
+        except (httpx.TransportError, TransportServerError):
+            raise
+        except TransportQueryError as e:
+            if _is_retryable(e):
+                raise
+            raise LinearClientError(f"Linear API error: {e}") from e
         except Exception as e:
             raise LinearClientError(f"Linear API error: {e}") from e
 
@@ -562,5 +617,16 @@ class LinearClient:
         return [User(**user) for user in result["users"]["nodes"]]
 
     async def close(self) -> None:
-        """Close the client connection."""
+        """Close the client connection.
+
+        gql opens a fresh session per call via `async with client as session`, so
+        there is no persistent connection to tear down — we drop the reference
+        so any subsequent call rebuilds the transport cleanly.
+        """
         self._client = None
+
+    async def __aenter__(self) -> "LinearClient":
+        return self
+
+    async def __aexit__(self, exc_type: object, exc: object, tb: object) -> None:
+        await self.close()

@@ -5,22 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.0] - 2026-02-27
+## [0.2.0b1] - 2026-05-18
 
-### Breaking Changes
+First public beta on PyPI and the Model Context Protocol Registry. Treat as a
+preview — interfaces may shift before `0.2.0` stable.
 
-- `GITHUB_ORG`, `DEFAULT_PROJECT`, and `DEFAULT_REPO` are now **required** environment variables
-  - Previously defaulted to ARC Labs values (`arclabs-studio`, `FAVRES`, `FavRes`)
-  - Users must explicitly set these in `.env` or environment — missing values produce a clear Pydantic validation error at startup
+### Added
+
+- Published to PyPI as `arc-linear-github-mcp`; install with
+  `uvx --prerelease=allow arc-linear-github-mcp` or pin `==0.2.0b1`.
+- `server.json` manifest for submission to the official MCP Registry
+  (`io.github.arclabs-studio/arc-linear-github-mcp`).
+- `.github/workflows/release.yml` — tag-driven release pipeline with PyPI
+  Trusted Publishing (OIDC); pre-release tags ship to TestPyPI only.
+- `PUBLISHING.md` documenting the end-to-end release flow.
+
+### Breaking changes (vs. internal `1.x` ARC builds)
+
+- `GITHUB_ORG`, `DEFAULT_PROJECT`, and `DEFAULT_REPO` are now **required**
+  environment variables. Missing values produce a Pydantic validation error at
+  startup. Previously these defaulted to ARC Labs internal values.
 
 ### Changed
 
-- `.env.example` now uses generic placeholders instead of org-specific values
-- All source docstrings, comments, and examples use generic placeholders (`PROJ-123`, `MYPROJECT`)
-- CLAUDE.md and README.md rewritten for generic public use
-- FastMCP server name updated to `LinearGitHub-MCP`
-- `pyproject.toml` description and keywords genericized
-- Settings tests use `_env_file=None` to prevent local `.env` contamination
+- `.env.example` uses generic placeholders instead of org-specific values.
+- All source docstrings, comments, and examples use generic placeholders
+  (`PROJ-123`, `MYPROJECT`).
+- `CLAUDE.md` and `README.md` rewritten for public use.
+- FastMCP server name updated to `LinearGitHub-MCP`.
+- `pyproject.toml` description, keywords, and `[project.urls]` polished for
+  PyPI listing.
+- Settings tests use `_env_file=None` to prevent local `.env` contamination.
 
 ## [1.3.0] - 2026-02-26
 
