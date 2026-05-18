@@ -3,6 +3,7 @@
 [![Python](https://img.shields.io/badge/Python-3.12+-blue.svg)](https://python.org)
 [![MCP](https://img.shields.io/badge/MCP-FastMCP-green.svg)](https://modelcontextprotocol.io)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Status](https://img.shields.io/badge/Status-Beta-orange.svg)](#)
 
 MCP Server that integrates Linear and GitHub for seamless development workflows.
 
@@ -10,6 +11,13 @@ MCP Server that integrates Linear and GitHub for seamless development workflows.
 - **Convention Enforcement** - Automatic branch, commit, and PR naming validation
 - **Workflow Automation** - Create issues and branches in one command
 - **AI-Native** - Designed for Claude Desktop and Claude Code integration
+
+> **Positioning.** This is a complementary orchestration + naming-standards
+> layer on top of the official Linear and GitHub MCPs. It is not a replacement
+> for them — it adds the cross-API tools (e.g. `workflow_start_feature`) and
+> the team-convention validators that the standalone MCPs cannot provide on
+> their own. Fork [`src/arc_linear_github_mcp/config/standards.py`](src/arc_linear_github_mcp/config/standards.py)
+> to adopt your own branch, commit, and PR conventions.
 
 ---
 
