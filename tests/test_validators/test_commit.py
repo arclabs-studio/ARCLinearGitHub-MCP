@@ -14,12 +14,12 @@ class TestValidateCommitMessage:
 
     def test_valid_feat_with_scope(self) -> None:
         """Test valid feat commit with scope."""
-        result = validate_commit_message("feat(search): add restaurant filtering")
+        result = validate_commit_message("feat(auth): add user authentication")
 
         assert result.is_valid
         assert result.commit_type == "feat"
-        assert result.scope == "search"
-        assert result.subject == "add restaurant filtering"
+        assert result.scope == "auth"
+        assert result.subject == "add user authentication"
         assert result.error is None
 
     def test_valid_fix_with_scope(self) -> None:
@@ -135,11 +135,11 @@ class TestParseCommitMessage:
 
     def test_parse_full_message(self) -> None:
         """Test parsing a complete commit message."""
-        commit_type, scope, subject = parse_commit_message("feat(search): add restaurant filtering")
+        commit_type, scope, subject = parse_commit_message("feat(auth): add user authentication")
 
         assert commit_type == "feat"
-        assert scope == "search"
-        assert subject == "add restaurant filtering"
+        assert scope == "auth"
+        assert subject == "add user authentication"
 
     def test_parse_message_without_scope(self) -> None:
         """Test parsing message without scope."""
@@ -165,11 +165,11 @@ class TestGenerateCommitMessage:
         """Test generating commit message with scope."""
         result = generate_commit_message(
             commit_type="feat",
-            subject="add restaurant filtering",
-            scope="search",
+            subject="add user authentication",
+            scope="auth",
         )
 
-        assert result == "feat(search): add restaurant filtering"
+        assert result == "feat(auth): add user authentication"
 
     def test_generate_without_scope(self) -> None:
         """Test generating commit message without scope."""

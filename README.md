@@ -235,7 +235,7 @@ workflow_validate_commit_message("Added new search feature")
 **With Claude**:
 ```
 "Generate a branch name for bugfix on issue PROJ-456 about fixing the map crash"
-"Generate a commit message for adding restaurant filtering to the search module"
+"Generate a commit message for adding OAuth2 login to the auth module"
 ```
 
 **Tool calls**:
@@ -251,10 +251,10 @@ workflow_generate_branch_name(
 # Generate commit message
 workflow_generate_commit_message(
     commit_type="feat",
-    scope="search",
-    subject="Add restaurant filtering by cuisine type"
+    scope="auth",
+    subject="Add OAuth2 login flow"
 )
-# Returns: feat(search): add restaurant filtering by cuisine type
+# Returns: feat(auth): add oauth2 login flow
 ```
 
 ---

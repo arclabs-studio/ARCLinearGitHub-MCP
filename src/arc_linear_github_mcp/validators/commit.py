@@ -6,7 +6,7 @@ Commit format:
 Types: feat, fix, docs, style, refactor, perf, test, chore, build, ci, revert
 
 Examples:
-    - feat(search): add restaurant filtering
+    - feat(auth): add user authentication
     - fix(map): resolve annotation crash
     - docs(readme): update installation steps
     - refactor: simplify auth flow

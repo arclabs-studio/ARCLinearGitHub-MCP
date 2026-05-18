@@ -191,7 +191,7 @@ def register_workflow_tools(mcp: FastMCP) -> None:
         Valid commit format: <type>(<scope>): <subject>
         Types: feat, fix, docs, style, refactor, perf, test, chore, build, ci, revert
         Examples:
-            - feat(search): add restaurant filtering
+            - feat(auth): add user authentication
             - fix(map): resolve annotation crash
             - docs(readme): update installation steps
         """
@@ -271,8 +271,8 @@ def register_workflow_tools(mcp: FastMCP) -> None:
             Dictionary with generated commit message
 
         Examples:
-            - commit_type='feat', scope='search', subject='Add restaurant filtering'
-              -> 'feat(search): add restaurant filtering'
+            - commit_type='feat', scope='auth', subject='Add user authentication'
+              -> 'feat(auth): add user authentication'
             - commit_type='fix', subject='Resolve annotation crash'
               -> 'fix: resolve annotation crash'
         """
@@ -322,7 +322,7 @@ def register_workflow_tools(mcp: FastMCP) -> None:
                 "format": "<type>(<scope>): <subject>",
                 "types": sorted(COMMIT_TYPES),
                 "examples": [
-                    "feat(search): add restaurant filtering",
+                    "feat(auth): add user authentication",
                     "fix(map): resolve annotation crash",
                     "docs(readme): update installation steps",
                     "refactor: simplify auth flow",
