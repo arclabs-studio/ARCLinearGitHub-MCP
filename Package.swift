@@ -77,7 +77,7 @@ let package = Package(name: "ARCLinearGitHubMCP",
                           // MARK: ARCMCPMocks — Test doubles + JSON fixtures (shared across test targets)
 
                           .target(name: "ARCMCPMocks",
-                                  dependencies: ["ARCMCPModels", "ARCMCPNetworking"],
+                                  dependencies: ["ARCMCPModels", "ARCMCPNetworking", "ARCMCPCore"],
                                   path: "Sources/ARCMCPMocks",
                                   resources: [.process("Fixtures")]),
 
