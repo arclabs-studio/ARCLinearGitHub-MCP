@@ -1,0 +1,66 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.arclabs-studio/arc-linear-github-mcp",
+  "title": "Linear + GitHub Workflow",
+  "description": "MCP Server for integrating Linear and GitHub with naming convention enforcement, multi-workspace support, and combined workflow tools (issue + branch creation in one call).",
+  "version": "0.2.0b1",
+  "repository": {
+    "url": "https://github.com/arclabs-studio/ARCLinearGitHub-MCP",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/arclabs-studio/ARCLinearGitHub-MCP#readme",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "arc-linear-github-mcp",
+      "version": "0.2.0b1",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "LINEAR_API_KEY",
+          "description": "Linear API key (lin_api_*) used for the default workspace. Required unless LINEAR_WORKSPACES is set.",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "GITHUB_TOKEN",
+          "description": "GitHub personal access token with repo scope (ghp_* or github_pat_*).",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "GITHUB_ORG",
+          "description": "GitHub organization or user that owns the target repositories.",
+          "isRequired": true
+        },
+        {
+          "name": "DEFAULT_PROJECT",
+          "description": "Linear team key used when a tool call omits the project parameter (e.g. PROJ).",
+          "isRequired": true
+        },
+        {
+          "name": "DEFAULT_REPO",
+          "description": "GitHub repository name used when a tool call omits the repo parameter (e.g. my-app).",
+          "isRequired": true
+        },
+        {
+          "name": "LINEAR_WORKSPACES",
+          "description": "Optional JSON array enabling multi-workspace support. When set, overrides LINEAR_API_KEY for per-team routing.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "tool_count": 18,
+      "categories": ["productivity", "developer-tools"],
+      "is_prerelease": true
+    }
+  }
+}
