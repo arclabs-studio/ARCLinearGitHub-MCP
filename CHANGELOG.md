@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Breaking Changes
 
 - `GITHUB_ORG`, `DEFAULT_PROJECT`, and `DEFAULT_REPO` are now **required** environment variables
-  - Previously defaulted to ARC Labs values (`arclabs-studio`, `FAVRES`, `FavRes`)
+  - Previously defaulted to ARC Labs internal values
   - Users must explicitly set these in `.env` or environment — missing values produce a clear Pydantic validation error at startup
 
 ### Changed
