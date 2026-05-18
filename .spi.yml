@@ -3,8 +3,3 @@ builder:
   configs:
     - documentation_targets:
         - ARCMCPCore
-        - ARCMCPModels
-        - ARCMCPNetworking
-        - ARCMCPValidators
-        - ARCMCPLinear
-        - ARCMCPGitHub
