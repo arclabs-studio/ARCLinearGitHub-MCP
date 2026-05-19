@@ -32,7 +32,7 @@ enum ARCMCPApp {
         let dependencies = AppDependencies.production(settings: settings)
         let logger = Logger(label: "arc-mcp")
         let server = Server(name: "ARCLinearGitHub-MCP",
-                            version: "2.0.0",
+                            version: "1.0.0",
                             instructions: "Linear + GitHub workflow tools for ARC Labs Studio.",
                             capabilities: .init(tools: .init(listChanged: false)))
         await ToolRegistry.register(on: server, dependencies: dependencies)
