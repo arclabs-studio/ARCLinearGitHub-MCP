@@ -35,6 +35,7 @@ docs/
 # Local development
 .local/
 .claude-code/
+.mcp.json
 
 # ARC Labs security — sensitive files
 *.key
