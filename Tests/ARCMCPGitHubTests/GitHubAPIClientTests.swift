@@ -281,3 +281,5 @@ private final class ThreadSafeBox<Value: Sendable>: @unchecked Sendable {
         return value
     }
 }
+
+// swiftlint:enable force_unwrapping

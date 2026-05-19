@@ -51,3 +51,5 @@ enum GitHubTestHelpers {
         return .success((response, Data(json.utf8)))
     }
 }
+
+// swiftlint:enable force_unwrapping

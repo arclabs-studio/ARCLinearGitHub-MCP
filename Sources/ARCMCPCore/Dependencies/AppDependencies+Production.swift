@@ -17,7 +17,7 @@ public extension AppDependencies {
     /// Wires the real Linear `WorkspaceRegistry` and GitHub client against
     /// supplied `Settings`. The single `HTTPClient` is shared between layers so
     /// retry behaviour, timeouts and instrumentation stay consistent.
-    // swiftlint:disable:next function_body_length
+    // swiftlint:disable function_body_length
     static func production(settings: Settings, http: HTTPClient = HTTPClient()) -> AppDependencies {
         let registry = WorkspaceRegistry(apiKeys: settings.resolvedWorkspaces,
                                          endpoint: settings.linearEndpoint,
@@ -134,6 +134,8 @@ public extension AppDependencies {
                                githubOrganisation: settings.githubOrganisation)
             .overridingCreateBranch(github: github, defaultRepo: defaultRepo)
     }
+
+    // swiftlint:enable function_body_length
 
     /// Replaces the default `createBranch` closure with one that composes the branch name
     /// from `branchType`/`description`/`issueID` via the validators package.

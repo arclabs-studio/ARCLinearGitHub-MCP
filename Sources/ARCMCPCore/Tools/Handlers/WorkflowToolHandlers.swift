@@ -220,8 +220,6 @@ private extension WorkflowToolHandlers {
         return ResponseEnvelope.callToolResult(payload)
     }
 
-    // swiftlint:enable function_body_length
-
     static func branchValidationMessage(_ result: BranchValidationResult) -> String {
         if result.isValid {
             let typeName = result.branchType?.rawValue ?? "branch"
