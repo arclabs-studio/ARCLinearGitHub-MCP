@@ -10,6 +10,8 @@ import ARCMCPNetworking
 import Foundation
 @testable import ARCMCPGitHub
 
+// swiftlint:disable force_unwrapping
+
 // MARK: - Shared test fixtures
 
 enum GitHubTestHelpers {

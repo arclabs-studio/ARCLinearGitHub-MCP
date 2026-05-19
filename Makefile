@@ -26,7 +26,7 @@ lint:
 
 format:
 	@if command -v swiftformat >/dev/null 2>&1; then \
-		swiftformat --config .swiftformat --lint Sources Tests; \
+		swiftformat Sources Tests --config .swiftformat --lint; \
 	else \
 		echo "⚠️  SwiftFormat not installed: brew install swiftformat"; exit 1; \
 	fi

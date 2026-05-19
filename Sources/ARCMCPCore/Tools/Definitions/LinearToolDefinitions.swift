@@ -20,7 +20,7 @@ enum LinearToolDefinitions {
                               listWorkspaces]
 
     static let listIssues: Tool = .init(name: "linear_list_issues",
-                                        description: "List issues from a Linear project. Defaults to the configured default project.",
+                                        description: "List issues from a Linear project.",
                                         inputSchema: JSONSchema
                                             .object(properties: ["project": JSONSchema
                                                     .string(description: "Project/team key (e.g. PROJ)"),
@@ -32,7 +32,7 @@ enum LinearToolDefinitions {
                                                              maximum: 250)]))
 
     static let getIssue: Tool = .init(name: "linear_get_issue",
-                                      description: "Get details for a specific Linear issue by its identifier (e.g. PROJ-123).",
+                                      description: "Get details for a Linear issue by identifier (e.g. PROJ-123).",
                                       inputSchema: JSONSchema
                                           .object(properties: ["issue_id": JSONSchema
                                                       .string(description: "Issue identifier such as PROJ-123")],

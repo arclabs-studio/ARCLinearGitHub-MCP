@@ -12,6 +12,8 @@ import Foundation
 import Testing
 @testable import ARCMCPGitHub
 
+// swiftlint:disable force_unwrapping
+
 // MARK: - Repository + branches
 
 @Suite(.tags(.unit), .serialized) struct GitHubRepositoryTests {

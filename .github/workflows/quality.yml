@@ -27,4 +27,4 @@ jobs:
       - name: Install SwiftFormat
         run: brew install swiftformat
       - name: Check formatting
-        run: swiftformat --config .swiftformat --lint Sources Tests
+        run: swiftformat Sources Tests --config .swiftformat --lint

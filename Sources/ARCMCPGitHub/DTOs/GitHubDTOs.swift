@@ -93,14 +93,14 @@ struct PullRequestDTO: Decodable {
 struct BranchRefDTO: Decodable {
     let ref: String
     let sha: String
-    let repo: RepoStub?
+    let repo: BranchRefRepoStub?
+}
 
-    struct RepoStub: Decodable {
-        let htmlURL: String?
+struct BranchRefRepoStub: Decodable {
+    let htmlURL: String?
 
-        enum CodingKeys: String, CodingKey {
-            case htmlURL = "html_url"
-        }
+    enum CodingKeys: String, CodingKey {
+        case htmlURL = "html_url"
     }
 }
 

@@ -44,14 +44,14 @@ public extension HTTPError {
 extension HTTPError: Equatable {
     public static func == (lhs: HTTPError, rhs: HTTPError) -> Bool {
         switch (lhs, rhs) {
-        case let (.transport(l), .transport(r)):
-            l.code == r.code
+        case let (.transport(lhsError), .transport(rhsError)):
+            lhsError.code == rhsError.code
         case (.invalidResponse, .invalidResponse):
             true
-        case let (.http(lc, ld), .http(rc, rd)):
-            lc == rc && ld == rd
-        case let (.retriesExhausted(l), .retriesExhausted(r)):
-            l == r
+        case let (.http(lhsCode, lhsData), .http(rhsCode, rhsData)):
+            lhsCode == rhsCode && lhsData == rhsData
+        case let (.retriesExhausted(lhsInner), .retriesExhausted(rhsInner)):
+            lhsInner == rhsInner
         default:
             false
         }

@@ -94,9 +94,10 @@ private extension GitHubToolHandlers {
             let composedBody = PullRequestBodyComposer.compose(body: body, issueID: issueID)
             let pullRequest = try await deps.createPullRequest(branch, formattedTitle, composedBody, issueID, repo,
                                                                baseBranch, draft)
+            let message = "Created PR #\(pullRequest.number): \(pullRequest.title)"
             return ResponseEnvelope.success(["pull_request": pullRequest.toMCPValue(),
                                              "url": .string(pullRequest.htmlURL),
-                                             "message": .string("Created PR #\(pullRequest.number): \(pullRequest.title)")])
+                                             "message": .string(message)])
         }
     }
 

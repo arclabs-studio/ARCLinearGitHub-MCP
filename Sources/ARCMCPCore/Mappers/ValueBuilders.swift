@@ -32,8 +32,14 @@ enum ValueBuilders {
     /// Convenience for ISO8601 dates with fractional seconds (Linear) or basic (GitHub).
     static func isoDate(_ date: Date?) -> Value {
         guard let date else { return .null }
-        let formatted = date.formatted(.iso8601.year().month().day().dateSeparator(.dash)
-            .timeSeparator(.colon).time(includingFractionalSeconds: true))
+        let style = Date.ISO8601FormatStyle.iso8601
+            .year()
+            .month()
+            .day()
+            .dateSeparator(.dash)
+            .timeSeparator(.colon)
+            .time(includingFractionalSeconds: true)
+        let formatted = date.formatted(style)
         return .string(formatted)
     }
 

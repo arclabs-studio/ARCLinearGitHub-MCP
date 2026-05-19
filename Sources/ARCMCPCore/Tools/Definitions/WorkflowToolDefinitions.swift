@@ -51,14 +51,14 @@ enum WorkflowToolDefinitions {
                                                     required: ["branch_name"]))
 
     static let validateCommitMessage: Tool = .init(name: "workflow_validate_commit_message",
-                                                   description: "Validate a commit message against the Conventional Commits format.",
+                                                   description: "Validate a Conventional Commit message.",
                                                    inputSchema: JSONSchema
                                                        .object(properties: ["message": JSONSchema
                                                                    .string(description: "Commit message to validate")],
                                                        required: ["message"]))
 
     static let generateBranchName: Tool = .init(name: "workflow_generate_branch_name",
-                                                description: "Generate a valid branch name from a type, description and optional issue ID.",
+                                                description: "Generate a branch name from a type and description.",
                                                 inputSchema: JSONSchema
                                                     .object(properties: ["branch_type": JSONSchema
                                                                 .string(description: "Branch prefix",
@@ -98,6 +98,6 @@ enum WorkflowToolDefinitions {
                                                        required: ["commit_type", "subject"]))
 
     static let getConventions: Tool = .init(name: "workflow_get_conventions",
-                                            description: "Return the full reference of branch / commit / PR naming conventions.",
+                                            description: "Return branch / commit / PR naming conventions reference.",
                                             inputSchema: JSONSchema.object(properties: [:]))
 }

@@ -15,6 +15,7 @@ import Foundation
 public actor LinearAPIClient {
     // MARK: Public properties
 
+    // swiftlint:disable:next force_unwrapping
     public static let defaultEndpoint: URL = .init(string: "https://api.linear.app/graphql")!
 
     // MARK: Private properties

@@ -88,15 +88,15 @@ private extension WorkflowToolHandlers {
         do {
             let branchName = try args.requireString("branch_name")
             let result = BranchValidator.validate(branchName)
+            let branchTypeValue: Value = result.branchType.flatMap { Value.string($0.rawValue) } ?? .null
+            let validTypes = BranchType.allCases.map(\.rawValue).sorted()
             var payload: [String: Value] = ["is_valid": .bool(result.isValid),
-                                            "branch_type": result.branchType
-                                                .flatMap { Value.string($0.rawValue) } ?? .null,
+                                            "branch_type": branchTypeValue,
                                             "issue_id": result.issueID.flatMap(Value.string) ?? .null,
                                             "description": result.description.flatMap(Value.string) ?? .null,
                                             "error": result.error.flatMap(Value.string) ?? .null,
                                             "suggestions": .array(result.suggestions.map { .string($0) }),
-                                            "valid_types": .array(BranchType.allCases.map(\.rawValue).sorted()
-                                                .map { .string($0) })]
+                                            "valid_types": .array(validTypes.map { .string($0) })]
             payload["message"] = .string(branchValidationMessage(result))
             return ResponseEnvelope.callToolResult(.object(payload))
         } catch let error as MCPDomainError {
@@ -110,15 +110,15 @@ private extension WorkflowToolHandlers {
         do {
             let message = try args.requireString("message")
             let result = CommitValidator.validate(message)
+            let commitTypeValue: Value = result.commitType.flatMap { Value.string($0.rawValue) } ?? .null
+            let validTypes = CommitType.allCases.map(\.rawValue).sorted()
             var payload: [String: Value] = ["is_valid": .bool(result.isValid),
-                                            "commit_type": result.commitType
-                                                .flatMap { Value.string($0.rawValue) } ?? .null,
+                                            "commit_type": commitTypeValue,
                                             "scope": result.scope.flatMap(Value.string) ?? .null,
                                             "subject": result.subject.flatMap(Value.string) ?? .null,
                                             "error": result.error.flatMap(Value.string) ?? .null,
                                             "suggestions": .array(result.suggestions.map { .string($0) }),
-                                            "valid_types": .array(CommitType.allCases.map(\.rawValue).sorted()
-                                                .map { .string($0) })]
+                                            "valid_types": .array(validTypes.map { .string($0) })]
             payload["message"] = .string(commitValidationMessage(result))
             return ResponseEnvelope.callToolResult(.object(payload))
         } catch let error as MCPDomainError {
@@ -136,18 +136,17 @@ private extension WorkflowToolHandlers {
             let name = try BranchNameComposer.compose(type: typeRaw,
                                                       description: description,
                                                       issueID: issueID)
-            return ResponseEnvelope.callToolResult(ResponseEnvelope.success(["branch_name": .string(name),
-                                                                             "components": .object(["type": .string(typeRaw),
-                                                                                                    "issue_id": issueID
-                                                                                                        .flatMap(Value
-                                                                                                            .string) ??
-                                                                                                        .null,
-                                                                                                    "description": .string(description)])]))
+            let components: Value = .object(["type": .string(typeRaw),
+                                             "issue_id": issueID.flatMap(Value.string) ?? .null,
+                                             "description": .string(description)])
+            let payload: Value = ResponseEnvelope.success(["branch_name": .string(name),
+                                                           "components": components])
+            return ResponseEnvelope.callToolResult(payload)
         } catch let error as MCPDomainError {
-            return ResponseEnvelope.callToolResult(ResponseEnvelope.failure(error: error.message,
-                                                                            extra: ["valid_types": .array(BranchType
-                                                                                    .allCases.map(\.rawValue).sorted()
-                                                                                    .map { .string($0) })]))
+            let validTypes = BranchType.allCases.map(\.rawValue).sorted()
+            let failure = ResponseEnvelope.failure(error: error.message,
+                                                   extra: ["valid_types": .array(validTypes.map { .string($0) })])
+            return ResponseEnvelope.callToolResult(failure)
         } catch {
             return ResponseEnvelope.errorResult(String(describing: error))
         }
@@ -159,22 +158,19 @@ private extension WorkflowToolHandlers {
             let subject = try args.requireString("subject")
             let scope = args.string("scope")
             guard let type = CommitType(rawValue: typeRaw) else {
-                let valid = CommitType.allCases.map(\.rawValue).sorted().joined(separator: ", ")
-                return ResponseEnvelope
-                    .callToolResult(ResponseEnvelope
-                        .failure(error: "Invalid commit type '\(typeRaw)'. Valid types: \(valid)",
-                                 extra: ["valid_types": .array(CommitType
-                                         .allCases.map(\.rawValue).sorted()
-                                         .map { .string($0) })]))
+                let validTypes = CommitType.allCases.map(\.rawValue).sorted()
+                let valid = validTypes.joined(separator: ", ")
+                let failure = ResponseEnvelope.failure(error: "Invalid commit type '\(typeRaw)'. Valid types: \(valid)",
+                                                       extra: ["valid_types": .array(validTypes.map { .string($0) })])
+                return ResponseEnvelope.callToolResult(failure)
             }
             let message = try CommitValidator.generate(type: type, subject: subject, scope: scope)
-            return ResponseEnvelope.callToolResult(ResponseEnvelope.success(["commit_message": .string(message),
-                                                                             "components": .object(["type": .string(typeRaw),
-                                                                                                    "scope": scope
-                                                                                                        .flatMap(Value
-                                                                                                            .string) ??
-                                                                                                        .null,
-                                                                                                    "subject": .string(subject)])]))
+            let components: Value = .object(["type": .string(typeRaw),
+                                             "scope": scope.flatMap(Value.string) ?? .null,
+                                             "subject": .string(subject)])
+            let payload: Value = ResponseEnvelope.success(["commit_message": .string(message),
+                                                           "components": components])
+            return ResponseEnvelope.callToolResult(payload)
         } catch CommitValidatorError.emptySubject {
             return ResponseEnvelope.errorResult("Subject cannot be empty")
         } catch let error as MCPDomainError {
@@ -185,36 +181,46 @@ private extension WorkflowToolHandlers {
     }
 
     static func getConventions() -> CallTool.Result {
-        let payload: Value = .object(["branch_naming": .object(["format": .string("<type>/<issue-id>-<description>"),
-                                                                "types": .array(BranchType.allCases.map(\.rawValue)
-                                                                    .sorted().map { .string($0) }),
-                                                                "examples": .array([.string("feature/PROJ-123-user-authentication"),
-                                                                                    .string("bugfix/PROJ-456-login-crash"),
-                                                                                    .string("hotfix/PROJ-789-auth-fix"),
-                                                                                    .string("docs/update-readme"),
-                                                                                    .string("spike/swiftui-animations"),
-                                                                                    .string("release/1.2.0")])]),
-                                      "commit_format": .object(["format": .string("<type>(<scope>): <subject>"),
-                                                                "types": .array(CommitType.allCases.map(\.rawValue)
-                                                                    .sorted().map { .string($0) }),
-                                                                "examples": .array([.string("feat(auth): add user authentication"),
-                                                                                    .string("fix(map): resolve annotation crash"),
-                                                                                    .string("docs(readme): update installation steps"),
-                                                                                    .string("refactor: simplify auth flow")]),
-                                                                "rules": .array([.string("Subject should be lowercase"),
-                                                                                 .string("No period at the end of subject"),
-                                                                                 .string("Maximum 100 characters for first line"),
-                                                                                 .string("Use imperative mood (add, fix, update, not added, fixed, updated)")])]),
-                                      "pr_naming": .object(["format": .string("<Type>/<Issue-ID>: <Title>"),
-                                                            "examples": .array([.string("Feature/PROJ-123: User Authentication"),
-                                                                                .string("Bugfix/PROJ-456: Login Crash Fix"),
-                                                                                .string("Hotfix/PROJ-789: Token Refresh Fix")])]),
-                                      "linear_priority": .object(["1": .string("Urgent"),
-                                                                  "2": .string("High"),
-                                                                  "3": .string("Normal (default)"),
-                                                                  "4": .string("Low")])])
+        let branchTypes = BranchType.allCases.map(\.rawValue).sorted()
+        let commitTypes = CommitType.allCases.map(\.rawValue).sorted()
+        let branchExamples: [Value] = [.string("feature/PROJ-123-user-authentication"),
+                                       .string("bugfix/PROJ-456-login-crash"),
+                                       .string("hotfix/PROJ-789-auth-fix"),
+                                       .string("docs/update-readme"),
+                                       .string("spike/swiftui-animations"),
+                                       .string("release/1.2.0")]
+        let commitExamples: [Value] = [.string("feat(auth): add user authentication"),
+                                       .string("fix(map): resolve annotation crash"),
+                                       .string("docs(readme): update installation steps"),
+                                       .string("refactor: simplify auth flow")]
+        let commitRules: [Value] = [.string("Subject should be lowercase"),
+                                    .string("No period at the end of subject"),
+                                    .string("Maximum 100 characters for first line"),
+                                    .string("Use imperative mood (add, fix, update, not added, fixed, updated)")]
+        let prExamples: [Value] = [.string("Feature/PROJ-123: User Authentication"),
+                                   .string("Bugfix/PROJ-456: Login Crash Fix"),
+                                   .string("Hotfix/PROJ-789: Token Refresh Fix")]
+        let branchNaming: Value = .object(["format": .string("<type>/<issue-id>-<description>"),
+                                           "types": .array(branchTypes.map { .string($0) }),
+                                           "examples": .array(branchExamples)])
+        let commitFormat: Value = .object(["format": .string("<type>(<scope>): <subject>"),
+                                           "types": .array(commitTypes.map { .string($0) }),
+                                           "examples": .array(commitExamples),
+                                           "rules": .array(commitRules)])
+        let prNaming: Value = .object(["format": .string("<Type>/<Issue-ID>: <Title>"),
+                                       "examples": .array(prExamples)])
+        let linearPriority: Value = .object(["1": .string("Urgent"),
+                                             "2": .string("High"),
+                                             "3": .string("Normal (default)"),
+                                             "4": .string("Low")])
+        let payload: Value = .object(["branch_naming": branchNaming,
+                                      "commit_format": commitFormat,
+                                      "pr_naming": prNaming,
+                                      "linear_priority": linearPriority])
         return ResponseEnvelope.callToolResult(payload)
     }
+
+    // swiftlint:enable function_body_length
 
     static func branchValidationMessage(_ result: BranchValidationResult) -> String {
         if result.isValid {

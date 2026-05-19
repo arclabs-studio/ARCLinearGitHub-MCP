@@ -43,6 +43,7 @@ public struct StartFeatureUseCase: Sendable {
         deps = dependencies
     }
 
+    // swiftlint:disable:next function_parameter_count
     public func callAsFunction(title: String,
                                description: String?,
                                project: String?,

@@ -14,6 +14,11 @@ import Foundation
 /// `config/settings.py`. No-op-friendly defaults are documented, but Linear /
 /// GitHub credentials are mandatory at construction time.
 public struct Settings: Sendable, Hashable {
+    // swiftlint:disable:next force_unwrapping
+    public static let defaultLinearEndpoint: URL = .init(string: "https://api.linear.app/graphql")!
+    // swiftlint:disable:next force_unwrapping
+    public static let defaultGitHubBaseURL: URL = .init(string: "https://api.github.com")!
+
     public let linearAPIKey: String?
     public let linearWorkspaces: [String: String]
     public let linearEndpoint: URL
@@ -26,10 +31,10 @@ public struct Settings: Sendable, Hashable {
 
     public init(linearAPIKey: String? = nil,
                 linearWorkspaces: [String: String] = [:],
-                linearEndpoint: URL = URL(string: "https://api.linear.app/graphql")!,
+                linearEndpoint: URL = Settings.defaultLinearEndpoint,
                 githubToken: String,
                 githubOrganisation: String,
-                githubBaseURL: URL = URL(string: "https://api.github.com")!,
+                githubBaseURL: URL = Settings.defaultGitHubBaseURL,
                 defaultProject: String,
                 defaultRepo: String,
                 requestTimeout: TimeInterval = 30) {
@@ -76,10 +81,8 @@ public extension Settings {
         if workspaces.isEmpty, apiKey == nil {
             throw MCPDomainError.missingConfiguration("LINEAR_API_KEY or LINEAR_WORKSPACES")
         }
-        let linearURL = env["LINEAR_API_URL"]
-            .flatMap(URL.init(string:)) ?? URL(string: "https://api.linear.app/graphql")!
-        let githubURL = env["GITHUB_API_URL"]
-            .flatMap(URL.init(string:)) ?? URL(string: "https://api.github.com")!
+        let linearURL = env["LINEAR_API_URL"].flatMap(URL.init(string:)) ?? Settings.defaultLinearEndpoint
+        let githubURL = env["GITHUB_API_URL"].flatMap(URL.init(string:)) ?? Settings.defaultGitHubBaseURL
         let timeout = env["REQUEST_TIMEOUT"].flatMap(TimeInterval.init) ?? 30
         return Settings(linearAPIKey: apiKey,
                         linearWorkspaces: workspaces,

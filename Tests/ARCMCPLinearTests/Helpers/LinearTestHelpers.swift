@@ -10,6 +10,8 @@ import ARCMCPNetworking
 import Foundation
 @testable import ARCMCPLinear
 
+// swiftlint:disable force_unwrapping
+
 // MARK: - Shared fixtures
 
 enum LinearTestHelpers {

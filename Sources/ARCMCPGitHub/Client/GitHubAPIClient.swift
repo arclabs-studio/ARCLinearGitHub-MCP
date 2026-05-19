@@ -15,6 +15,7 @@ import Foundation
 public actor GitHubAPIClient {
     // MARK: Public properties
 
+    // swiftlint:disable:next force_unwrapping
     public static let defaultBaseURL: URL = .init(string: "https://api.github.com")!
     public static let defaultAPIVersion: String = "2022-11-28"
 

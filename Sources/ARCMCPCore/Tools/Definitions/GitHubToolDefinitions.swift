@@ -32,7 +32,7 @@ enum GitHubToolDefinitions {
                                           description: "Create a branch following ARC naming conventions.",
                                           inputSchema: JSONSchema
                                               .object(properties: ["branch_type": JSONSchema
-                                                          .string(description: "feature, bugfix, hotfix, docs, spike or release",
+                                                          .string(description: "Branch prefix",
                                                                   enum: ["feature",
                                                                          "bugfix",
                                                                          "hotfix",
@@ -65,7 +65,7 @@ enum GitHubToolDefinitions {
                                                                    maximum: 250)]))
 
     static let createPullRequest: Tool = .init(name: "github_create_pr",
-                                               description: "Create a pull request, formatting the title with the ARC PR prefix.",
+                                               description: "Create a PR; title is formatted with the ARC PR prefix.",
                                                inputSchema: JSONSchema
                                                    .object(properties: ["branch": JSONSchema
                                                                .string(description: "Head branch name"),

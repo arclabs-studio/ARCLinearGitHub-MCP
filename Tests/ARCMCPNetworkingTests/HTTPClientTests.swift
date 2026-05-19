@@ -16,6 +16,7 @@ import Testing
 @Suite(.tags(.unit, .critical), .serialized) struct HTTPClientTests {
     // MARK: Fixtures
 
+    // swiftlint:disable:next force_unwrapping
     private static let endpoint: URL = .init(string: "https://api.example.com/v1")!
 
     init() {
