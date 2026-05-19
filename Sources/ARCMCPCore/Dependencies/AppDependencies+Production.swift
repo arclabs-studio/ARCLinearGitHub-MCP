@@ -14,9 +14,9 @@ import Foundation
 // MARK: - Production wiring
 
 public extension AppDependencies {
-    /// Wires the real Linear `WorkspaceRegistry` and GitHub client against
-    /// supplied `Settings`. The single `HTTPClient` is shared between layers so
-    /// retry behaviour, timeouts and instrumentation stay consistent.
+    // Wires the real Linear `WorkspaceRegistry` and GitHub client against
+    // supplied `Settings`. The single `HTTPClient` is shared between layers so
+    // retry behaviour, timeouts and instrumentation stay consistent.
     // swiftlint:disable function_body_length
     static func production(settings: Settings, http: HTTPClient = HTTPClient()) -> AppDependencies {
         let registry = WorkspaceRegistry(apiKeys: settings.resolvedWorkspaces,
