@@ -1,0 +1,25 @@
+name: Tests
+
+on:
+  push:
+    branches: [main, develop, feature/*]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test-macos:
+    name: Build + Test (macOS)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Display Swift version
+        run: swift --version
+
+      - name: Build release binary
+        run: swift build -c release --product arc-mcp
+
+      - name: Run tests
+        run: swift test --no-parallel --enable-code-coverage

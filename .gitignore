@@ -1,14 +1,74 @@
+# macOS
+.DS_Store
+Thumbs.db
+
 # Environment
 .env
 .env.local
 .env.*.local
 
-# Python
+# Swift Package Manager
+.build/
+.swiftpm/
+DerivedData/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# DocC
+*.doccarchive
+docs/
+
+# Code coverage
+*.profraw
+*.profdata
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+
+# Local development
+.local/
+.claude-code/
+.mcp.json
+
+# ARC Labs security — sensitive files
+*.key
+*.pem
+*.p12
+*.cer
+*secret*
+*password*
+*credentials*
+*.mobileprovision
+
+# Legacy Python artefacts (kept ignored after migration for safety)
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
+.venv/
+venv/
+ENV/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.uv/
+*.egg-info/
+*.egg
+.installed.cfg
 build/
 develop-eggs/
 dist/
@@ -21,55 +81,3 @@ parts/
 sdist/
 var/
 wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-
-# Virtual environments
-.venv/
-venv/
-ENV/
-env/
-
-# UV
-.uv/
-
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
-.nox/
-
-# Type checking
-.mypy_cache/
-.dmypy.json
-dmypy.json
-
-# IDE
-.idea/
-.vscode/
-*.swp
-*.swo
-*~
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Logs
-*.log
-
-# Local development
-.local/
-# ARC Labs Security - Archivos sensibles
-*.key
-*.pem
-*.p12
-*.cer
-*secret*
-*password*
-*credentials*
-*.mobileprovision
-# Archivos de configuración local
-.claude-code/

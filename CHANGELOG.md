@@ -5,6 +5,42 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-05-18
+
+Full rewrite from Python (FastMCP + httpx + gql) to Swift 6 (official
+`modelcontextprotocol/swift-sdk` 0.12.1 + URLSession). Wire format is
+unchanged: identical tool names, request fields and `{success, ...}`
+response envelope, so Claude Code configurations only need a
+binary-path swap from the Python `arc-mcp` to `.build/release/arc-mcp`.
+
+### Added
+
+- Multi-target Swift Package: `ARCMCPModels`, `ARCMCPNetworking`,
+  `ARCMCPValidators`, `ARCMCPLinear`, `ARCMCPGitHub`, `ARCMCPCore`,
+  `ARCMCPMocks`, plus the `arc-mcp` executable.
+- `AppDependencies` closure-based DI container (Majid microapps
+  pattern) with `.production(settings:)` and `.mock` factories.
+- DocC catalog for `ARCMCPCore` covering setup, env-var
+  configuration, Claude Code registration and programmatic embedding.
+- ARC Labs SwiftLint/SwiftFormat configs, Makefile targets (`lint`,
+  `format`, `fix`, `build`, `test`, `coverage`, `docs`, `run`).
+- 143 Swift Testing tests covering models, networking retries,
+  validator parity with the Python regex, GraphQL/REST request shape,
+  multi-workspace probing, and tool registry dispatch.
+
+### Removed
+
+- Python implementation under `src/` and `tests/` (preserved on the
+  `develop` branch until the Swift build is validated end-to-end).
+- `pyproject.toml`, `uv.lock`, `.python-version`, `dist/`, `firebase-debug.log`.
+
+### Migration notes
+
+- Build the new binary: `make build-release` → `.build/release/arc-mcp`.
+- Update `~/.claude/mcp-servers.json` to point at the new binary.
+- Same env vars as before. `LINEAR_WORKSPACES` JSON behaviour
+  unchanged.
+
 ## [0.2.0b1] - 2026-05-18
 
 First public beta on PyPI and the Model Context Protocol Registry. Treat as a
