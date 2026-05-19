@@ -162,7 +162,7 @@ All tools accept optional `project` and `repo` parameters, allowing you to work 
 | `revert` | Revert changes |
 
 **Examples**:
-- `feat(search): add restaurant filtering`
+- `feat(auth): add user authentication`
 - `fix(map): resolve annotation crash`
 - `docs(readme): update installation steps`
 

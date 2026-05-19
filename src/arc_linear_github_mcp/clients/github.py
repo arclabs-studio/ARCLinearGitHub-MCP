@@ -3,6 +3,12 @@
 from typing import Any
 
 import httpx
+from tenacity import (
+    AsyncRetrying,
+    retry_if_exception,
+    stop_after_attempt,
+    wait_exponential,
+)
 
 from arc_linear_github_mcp.config.settings import Settings
 from arc_linear_github_mcp.models.github import Branch, Commit, PullRequest, Repository
@@ -14,6 +20,18 @@ class GitHubClientError(Exception):
     def __init__(self, message: str, status_code: int | None = None):
         super().__init__(message)
         self.status_code = status_code
+
+
+def _is_retryable(exc: BaseException) -> bool:
+    """Return True if the exception is transient and worth retrying."""
+    if isinstance(exc, httpx.TransportError):
+        return True
+    if isinstance(exc, GitHubClientError):
+        if exc.status_code == 429:
+            return True
+        if exc.status_code is not None and 500 <= exc.status_code < 600:
+            return True
+    return False
 
 
 class GitHubClient:
@@ -50,7 +68,10 @@ class GitHubClient:
         json: dict[str, Any] | None = None,
         params: dict[str, Any] | None = None,
     ) -> dict | list:
-        """Make an HTTP request to GitHub API.
+        """Make an HTTP request to GitHub API with retry on transient failures.
+
+        Retries on 429 (rate limit), 5xx server errors, and httpx transport errors
+        with exponential backoff (0.5s, 1s, 2s, max 3 attempts total).
 
         Args:
             method: HTTP method
@@ -62,8 +83,29 @@ class GitHubClient:
             Response data
 
         Raises:
-            GitHubClientError: If the request fails
+            GitHubClientError: If the request fails (after retries)
         """
+        try:
+            async for attempt in AsyncRetrying(
+                retry=retry_if_exception(_is_retryable),
+                stop=stop_after_attempt(3),
+                wait=wait_exponential(multiplier=0.5, min=0.5, max=2.0),
+                reraise=True,
+            ):
+                with attempt:
+                    return await self._do_request(method, path, json=json, params=params)
+        except httpx.TransportError as e:
+            raise GitHubClientError(f"HTTP transport error: {e}") from e
+        raise GitHubClientError(f"Request to {path} failed without response")
+
+    async def _do_request(
+        self,
+        method: str,
+        path: str,
+        json: dict[str, Any] | None = None,
+        params: dict[str, Any] | None = None,
+    ) -> dict | list:
+        """Single HTTP request attempt — no retry."""
         client = await self._get_client()
         try:
             response = await client.request(method, path, json=json, params=params)
@@ -88,6 +130,10 @@ class GitHubClient:
 
             return response.json()
         except httpx.HTTPError as e:
+            # Transport errors are retryable; HTTPStatusError shouldn't occur since
+            # we don't call response.raise_for_status(). Wrap transport-level failures.
+            if isinstance(e, httpx.TransportError):
+                raise
             raise GitHubClientError(f"HTTP error: {e}") from e
 
     def _repo_path(self, repo: str) -> str:
@@ -442,3 +488,9 @@ class GitHubClient:
         if self._client:
             await self._client.aclose()
             self._client = None
+
+    async def __aenter__(self) -> "GitHubClient":
+        return self
+
+    async def __aexit__(self, exc_type: object, exc: object, tb: object) -> None:
+        await self.close()
