@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `linear_create_comment` — post a Markdown comment on any Linear issue
+  reachable through the configured workspace registry. Unblocks Claude
+  Code adding comments to workspaces the human's claude.ai OAuth
+  connector doesn't cover (e.g. `FVRS-*`).
+- `linear_list_comments` — read recent comments on a Linear issue with a
+  `limit` parameter (1..100, default 50). Lets Claude quote / respond to
+  existing thread context.
+- `description` parameter on `linear_update_issue`. Accepts a full
+  Markdown body that replaces the existing one. The Linear GraphQL
+  client already supported `description`; this just exposes it through
+  the MCP surface.
+- `Comment` entity in `ARCMCPModels` and matching DTO + mapping in
+  `ARCMCPLinear`. Tool count moves from 19 → 21.
+
 ## [1.0.0] - 2026-05-18
 
 Full rewrite from Python (FastMCP + httpx + gql) to Swift 6 (official
