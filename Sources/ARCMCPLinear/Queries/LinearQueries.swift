@@ -97,4 +97,30 @@ public enum LinearQueries {
         users { nodes { id name email displayName } }
     }
     """
+
+    public static let commentFragment = """
+    id
+    body
+    url
+    createdAt
+    updatedAt
+    user { id name email displayName }
+    """
+
+    public static let commentCreate = """
+    mutation CommentCreate($input: CommentCreateInput!) {
+        commentCreate(input: $input) {
+            success
+            comment { \(commentFragment) }
+        }
+    }
+    """
+
+    public static let commentsByIssue = """
+    query Comments($issueId: ID!, $first: Int!) {
+        comments(filter: { issue: { id: { eq: $issueId } } }, first: $first) {
+            nodes { \(commentFragment) }
+        }
+    }
+    """
 }

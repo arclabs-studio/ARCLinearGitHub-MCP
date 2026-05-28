@@ -8,7 +8,7 @@ Context for Claude Code and other AI agents working in this repository.
 
 ARCLinearGitHub-MCP is a native Swift Model Context Protocol (MCP) server that
 bridges Linear (issue tracking) and GitHub (repository management) for ARC Labs
-Studio workflows. Built on `modelcontextprotocol/swift-sdk`, it exposes 19 tools
+Studio workflows. Built on `modelcontextprotocol/swift-sdk`, it exposes 21 tools
 that mirror the original Python implementation byte-for-byte, so any Claude Code
 configuration that pointed at the Python `arc-mcp` can switch to the Swift
 binary by only changing the command path.
@@ -111,13 +111,16 @@ in shared `OSAllocatedUnfairLock` state. The Makefile target already does this.
 
 ## MCP Tool Surface
 
-19 tools, identical names and JSON shape to the legacy Python server.
+21 tools. The first 19 keep identical names and JSON shape as the legacy
+Python server; `linear_create_comment` and `linear_list_comments` are
+new in the Swift rewrite.
 
-### Linear (7)
+### Linear (9)
 
 `linear_list_issues`, `linear_get_issue`, `linear_create_issue`,
-`linear_update_issue`, `linear_list_states`, `linear_list_labels`,
-`linear_list_workspaces`.
+`linear_update_issue` (now also accepts `description`),
+`linear_list_states`, `linear_list_labels`, `linear_list_workspaces`,
+`linear_create_comment`, `linear_list_comments`.
 
 ### GitHub (6)
 

@@ -8,7 +8,7 @@
 
 Native Swift Model Context Protocol (MCP) server that bridges Linear (issue
 tracking) and GitHub (repository management), enforces ARC Labs naming
-conventions, and exposes 19 tools to Claude Code over stdio.
+conventions, and exposes 21 tools to Claude Code over stdio.
 
 - **Multi-workspace** — talk to several Linear workspaces from one binary via
   `LINEAR_WORKSPACES`.
@@ -42,7 +42,7 @@ Sources/
 └── arc-mcp              Executable — stdio MCP server
 ```
 
-The 19 MCP tools live in `ARCMCPCore/Tools/`. Each handler decodes its
+The 21 MCP tools live in `ARCMCPCore/Tools/`. Each handler decodes its
 arguments via `ArgumentAccess`, calls one or more closures on
 `AppDependencies`, then maps the entities back into the Python-compatible
 `{success: bool, ...}` envelope via `Mappers`.
@@ -98,7 +98,7 @@ Add the binary to `~/.claude/mcp-servers.json`:
 }
 ```
 
-Restart Claude Code. `/mcp` lists 19 tools under `arc-linear-github`.
+Restart Claude Code. `/mcp` lists 21 tools under `arc-linear-github`.
 
 ### Programmatic embedding
 
