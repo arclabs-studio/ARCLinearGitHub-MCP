@@ -109,6 +109,42 @@ in shared `OSAllocatedUnfairLock` state. The Makefile target already does this.
 
 ---
 
+## Launch
+
+Claude Code and Claude Desktop both reach this server through the studio
+wrapper at
+`~/Developer/ARCLabsStudio/ARCAgentStack/mcp/wrappers/arc-workflow-mcp.sh`.
+The wrapper:
+
+1. Resolves `MCP_DIR` (primary: `~/Developer/ARCLabsStudio/MCPs/ARCLinearGitHub-MCP`,
+   fallback: `~/Developer/MCPs/ARCLinearGitHub-MCP`).
+2. Reads `arclabs.linear.workspaces` (preferred) or the legacy
+   `arclabs.linear.api_key` plus `arclabs.github.pat` from macOS Keychain
+   via `security find-generic-password`. Bootstrap with
+   `scripts/keychain-setup.sh` if either entry is missing.
+3. Sources any per-repo `.arc-workflow` override file found by walking
+   `PWD` upward — schema is shell, typically just
+   `DEFAULT_PROJECT=... DEFAULT_REPO=...`.
+4. Exports `GITHUB_ORG`, `DEFAULT_PROJECT`, `DEFAULT_REPO`, and the
+   resolved Linear credentials, then `exec`s the Swift binary at
+   `$MCP_DIR/.build/release/arc-mcp`.
+
+Rebuild after merging changes that touch the MCP surface:
+
+```bash
+make build-release
+```
+
+The wrapper does **not** rebuild on its own. If the binary is missing or
+out of date relative to a `git pull`, the wrapper still launches the
+stale build — restart Claude Code / Claude Desktop after rebuilding so
+the new binary is picked up.
+
+The Python `arc_linear_github_mcp.server` launch path has been retired;
+the wrapper now execs the Swift binary directly.
+
+---
+
 ## MCP Tool Surface
 
 21 tools. The first 19 keep identical names and JSON shape as the legacy
