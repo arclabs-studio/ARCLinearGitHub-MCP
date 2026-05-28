@@ -60,6 +60,17 @@ extension LinearWorkspace {
     }
 }
 
+extension Comment {
+    func toMCPValue() -> Value {
+        ValueBuilders.object(["id": .string(id),
+                              "body": .string(body),
+                              "url": url.flatMap(Value.string),
+                              "user": user.flatMap { Value.string($0.name) },
+                              "created_at": ValueBuilders.isoDate(createdAt),
+                              "updated_at": ValueBuilders.isoDate(updatedAt)])
+    }
+}
+
 // MARK: - GitHub mappers
 
 extension Branch {

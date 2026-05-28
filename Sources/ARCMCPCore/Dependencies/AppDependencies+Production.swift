@@ -54,7 +54,7 @@ public extension AppDependencies {
                                                                     labelIDs: labelIDs)
                                    return try await client.createIssue(request)
                                },
-                               updateIssue: { identifier, stateName, assigneeName, title, priority in
+                               updateIssue: { identifier, stateName, assigneeName, title, description, priority in
                                    let client = try await registry.resolveClient(forIssue: identifier)
                                    guard let issue = try await client.searchIssue(identifier: identifier) else {
                                        throw MCPDomainError.issueNotFound(identifier)
@@ -62,6 +62,7 @@ public extension AppDependencies {
                                    let stateID = try await resolveStateID(client: client, issue: issue, name: stateName)
                                    let assigneeID = try await resolveAssigneeID(client: client, name: assigneeName)
                                    let request = UpdateIssueRequest(title: title,
+                                                                    description: description,
                                                                     priority: priority,
                                                                     stateID: stateID,
                                                                     assigneeID: assigneeID)
@@ -93,6 +94,20 @@ public extension AppDependencies {
                                        throw MCPDomainError.teamNotFound(key)
                                    }
                                    return team
+                               },
+                               createComment: { identifier, body in
+                                   let client = try await registry.resolveClient(forIssue: identifier)
+                                   guard let issue = try await client.searchIssue(identifier: identifier) else {
+                                       throw MCPDomainError.issueNotFound(identifier)
+                                   }
+                                   return try await client.createComment(issueID: issue.id, body: body)
+                               },
+                               listComments: { identifier, limit in
+                                   let client = try await registry.resolveClient(forIssue: identifier)
+                                   guard let issue = try await client.searchIssue(identifier: identifier) else {
+                                       throw MCPDomainError.issueNotFound(identifier)
+                                   }
+                                   return try await client.listComments(issueID: issue.id, first: limit)
                                },
                                listBranches: { repo, limit in
                                    try await github.listBranches(repo: repo ?? defaultRepo, perPage: limit)

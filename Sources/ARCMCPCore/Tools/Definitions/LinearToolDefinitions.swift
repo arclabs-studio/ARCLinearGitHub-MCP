@@ -17,7 +17,9 @@ enum LinearToolDefinitions {
                               updateIssue,
                               listStates,
                               listLabels,
-                              listWorkspaces]
+                              listWorkspaces,
+                              createComment,
+                              listComments]
 
     static let listIssues: Tool = .init(name: "linear_list_issues",
                                         description: "List issues from a Linear project.",
@@ -67,6 +69,8 @@ enum LinearToolDefinitions {
                                                      .string(description: "Assignee name or email"),
                                                  "title": JSONSchema
                                                      .string(description: "New title"),
+                                                 "description": JSONSchema
+                                                     .string(description: "New Markdown body (full replacement)"),
                                                  "priority": JSONSchema
                                                      .integer(description: "1=Urgent 2=High 3=Normal 4=Low",
                                                               minimum: 0,
@@ -88,4 +92,24 @@ enum LinearToolDefinitions {
     static let listWorkspaces: Tool = .init(name: "linear_list_workspaces",
                                             description: "List all configured Linear workspaces and their teams.",
                                             inputSchema: JSONSchema.object(properties: [:]))
+
+    static let createComment: Tool = .init(name: "linear_create_comment",
+                                           description: "Post a Markdown comment on a Linear issue.",
+                                           inputSchema: JSONSchema
+                                               .object(properties: ["issue_id": JSONSchema
+                                                           .string(description: "Issue identifier such as PROJ-123"),
+                                                   "body": JSONSchema
+                                                       .string(description: "Markdown comment body")],
+                                               required: ["issue_id", "body"]))
+
+    static let listComments: Tool = .init(name: "linear_list_comments",
+                                          description: "List comments on a Linear issue (most recent first).",
+                                          inputSchema: JSONSchema
+                                              .object(properties: ["issue_id": JSONSchema
+                                                          .string(description: "Issue identifier such as PROJ-123"),
+                                                  "limit": JSONSchema
+                                                      .integer(description: "Max comments returned",
+                                                               minimum: 1,
+                                                               maximum: 100)],
+                                              required: ["issue_id"]))
 }

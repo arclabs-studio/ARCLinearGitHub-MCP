@@ -24,6 +24,8 @@ enum LinearToolHandlers {
         case "linear_list_states": return await listStates(args, dependencies)
         case "linear_list_labels": return await listLabels(args, dependencies)
         case "linear_list_workspaces": return await listWorkspaces(args, dependencies)
+        case "linear_create_comment": return await createComment(args, dependencies)
+        case "linear_list_comments": return await listComments(args, dependencies)
         default: return nil
         }
     }
@@ -72,13 +74,34 @@ private extension LinearToolHandlers {
             let state = args.string("state")
             let assignee = args.string("assignee")
             let title = args.string("title")
+            let description = args.string("description")
             let priority = args.priority("priority")
-            guard state != nil || assignee != nil || title != nil || priority != nil else {
+            guard state != nil || assignee != nil || title != nil || description != nil || priority != nil else {
                 return ResponseEnvelope.failure(error: "No updates provided")
             }
-            let issue = try await deps.updateIssue(identifier, state, assignee, title, priority)
+            let issue = try await deps.updateIssue(identifier, state, assignee, title, description, priority)
             return ResponseEnvelope.success(["issue": issue.toMCPValue(),
                                              "message": .string("Updated issue \(issue.identifier)")])
+        }
+    }
+
+    static func createComment(_ args: ArgumentAccess, _ deps: AppDependencies) async -> CallTool.Result {
+        await safely {
+            let identifier = try args.requireString("issue_id")
+            let body = try args.requireString("body")
+            let comment = try await deps.createComment(identifier, body)
+            return ResponseEnvelope.success(["comment": comment.toMCPValue(),
+                                             "message": .string("Posted comment on \(identifier)")])
+        }
+    }
+
+    static func listComments(_ args: ArgumentAccess, _ deps: AppDependencies) async -> CallTool.Result {
+        await safely {
+            let identifier = try args.requireString("issue_id")
+            let limit = args.int("limit") ?? 50
+            let comments = try await deps.listComments(identifier, limit)
+            return ResponseEnvelope.success(["count": .int(comments.count),
+                                             "comments": .array(comments.map { $0.toMCPValue() })])
         }
     }
 
