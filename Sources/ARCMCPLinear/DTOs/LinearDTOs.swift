@@ -116,6 +116,32 @@ struct WorkflowStateDTO: Decodable {
     let color: String?
 }
 
+struct CommentDTO: Decodable {
+    let id: String
+    let body: String
+    let url: String?
+    let createdAt: Date?
+    let updatedAt: Date?
+    let user: LinearUserDTO?
+}
+
+struct CommentMutationPayload: Decodable {
+    let success: Bool
+    let comment: CommentDTO?
+}
+
+struct LinearCommentCreateData: Decodable {
+    let commentCreate: CommentMutationPayload
+}
+
+struct LinearCommentsData: Decodable {
+    let comments: CommentConnection
+
+    struct CommentConnection: Decodable {
+        let nodes: [CommentDTO]
+    }
+}
+
 struct IssueDTO: Decodable {
     struct LabelEdges: Decodable {
         let nodes: [LabelDTO]

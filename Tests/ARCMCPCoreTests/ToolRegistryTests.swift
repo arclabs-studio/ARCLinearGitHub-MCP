@@ -16,18 +16,18 @@ import Testing
 
 @Suite(.tags(.unit, .critical))
 struct ToolRegistryInventoryTests {
-    @Test("exposes all 19 python-compatible tools") func nineteenTools() {
+    @Test("exposes all 21 python-compatible tools") func twentyOneTools() {
         let names = Set(ToolRegistry.allTools.map(\.name))
         let expected: Set = ["linear_list_issues", "linear_get_issue", "linear_create_issue",
                              "linear_update_issue", "linear_list_states", "linear_list_labels",
-                             "linear_list_workspaces",
+                             "linear_list_workspaces", "linear_create_comment", "linear_list_comments",
                              "github_list_branches", "github_create_branch", "github_list_prs",
                              "github_create_pr", "github_get_pr", "github_get_default_branch",
                              "workflow_start_feature", "workflow_validate_branch_name",
                              "workflow_validate_commit_message", "workflow_generate_branch_name",
                              "workflow_generate_commit_message", "workflow_get_conventions"]
         #expect(names == expected)
-        #expect(ToolRegistry.allTools.count == 19)
+        #expect(ToolRegistry.allTools.count == 21)
     }
 
     @Test("every tool has an object input schema") func inputSchemas() {
@@ -99,6 +99,61 @@ struct ToolRegistryDispatchTests {
         #expect(dict["count"] == .int(1))
     }
 
+    @Test("linear_update_issue forwards description to dependency") func updateIssueDescription() async throws {
+        let recorded = TestRecorder<String>()
+        let deps = AppDependencies.mock { deps in
+            deps.updateIssue = { id, _, _, _, description, _ in
+                if let description { await recorded.set(description) }
+                return MockEntities.issue(identifier: id, title: "Updated")
+            }
+        }
+        let result = await ToolRegistry.dispatch(name: "linear_update_issue",
+                                                 arguments: ["issue_id": .string("PLAT-7"),
+                                                             "description": .string("New body")],
+                                                 dependencies: deps)
+        let dict = try #require(extractDictionary(result))
+        #expect(dict["success"] == .bool(true))
+        #expect(await recorded.value == "New body")
+    }
+
+    @Test("linear_create_comment posts via dependency") func createComment() async throws {
+        let recorded = TestRecorder<CommentInputs>()
+        let deps = AppDependencies.mock { deps in
+            deps.createComment = { id, body in
+                await recorded.set(CommentInputs(identifier: id, body: body))
+                return MockEntities.comment(issueID: id, body: body)
+            }
+        }
+        let result = await ToolRegistry.dispatch(name: "linear_create_comment",
+                                                 arguments: ["issue_id": .string("PLAT-7"),
+                                                             "body": .string("LGTM 🎉")],
+                                                 dependencies: deps)
+        let dict = try #require(extractDictionary(result))
+        #expect(dict["success"] == .bool(true))
+        #expect(dict["comment"] != nil)
+        let captured = try #require(await recorded.value)
+        #expect(captured.identifier == "PLAT-7")
+        #expect(captured.body == "LGTM 🎉")
+    }
+
+    @Test("linear_list_comments returns count + comments") func listComments() async throws {
+        let deps = AppDependencies.mock { deps in
+            deps.listComments = { _, _ in
+                [MockEntities.comment(issueID: "PLAT-7", body: "one"),
+                 MockEntities.comment(issueID: "PLAT-7", body: "two")]
+            }
+        }
+        let result = await ToolRegistry.dispatch(name: "linear_list_comments",
+                                                 arguments: ["issue_id": .string("PLAT-7")],
+                                                 dependencies: deps)
+        let dict = try #require(extractDictionary(result))
+        #expect(dict["count"] == .int(2))
+        guard case let .array(comments) = dict["comments"] ?? .null else {
+            Issue.record("missing comments array"); return
+        }
+        #expect(comments.count == 2)
+    }
+
     @Test("github_create_branch fails when branch already exists") func branchExists() async throws {
         let deps = AppDependencies.mock { deps in
             deps.getBranch = { _, _ in MockEntities.branch }
@@ -145,4 +200,17 @@ private func extractDictionary(_ result: CallTool.Result) -> [String: Value]? {
 private func extractSuccess(_ result: CallTool.Result) -> Bool? {
     guard case let .bool(value) = extractDictionary(result)?["success"] ?? .null else { return nil }
     return value
+}
+
+private actor TestRecorder<Captured: Sendable> {
+    private(set) var value: Captured?
+
+    func set(_ newValue: Captured) {
+        value = newValue
+    }
+}
+
+private struct CommentInputs {
+    let identifier: String
+    let body: String
 }

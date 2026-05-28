@@ -23,7 +23,7 @@ public extension AppDependencies {
                                    getIssue: { _ in nil },
                                    createIssue: { _, title, _, priority, _ in MockEntities.issue(title: title,
                                                                                                  priority: priority) },
-                                   updateIssue: { id, _, _, title, priority in
+                                   updateIssue: { id, _, _, title, _, priority in
                                        MockEntities.issue(identifier: id,
                                                           title: title ?? "Updated",
                                                           priority: priority ?? .normal)
@@ -32,6 +32,8 @@ public extension AppDependencies {
                                    listLabels: { _ in [] },
                                    listWorkspaces: { [] },
                                    resolveTeam: { _ in MockEntities.team },
+                                   createComment: { id, body in MockEntities.comment(issueID: id, body: body) },
+                                   listComments: { _, _ in [MockEntities.comment()] },
                                    listBranches: { _, _ in [] },
                                    createBranch: { _, _, _, _, _ in MockEntities.branch },
                                    getBranch: { _, _ in nil },
@@ -67,6 +69,16 @@ public enum MockEntities {
               priorityLabel: priority.label,
               team: team,
               url: "https://linear.app/issue/\(identifier)")
+    }
+
+    public static func comment(issueID: String = "PLAT-1",
+                               body: String = "Mock comment") -> Comment {
+        Comment(id: "comment-\(issueID)",
+                body: body,
+                url: "https://linear.app/issue/\(issueID)#comment-1",
+                createdAt: nil,
+                updatedAt: nil,
+                user: nil)
     }
 
     public static func pullRequest(title: String = "PR title",
