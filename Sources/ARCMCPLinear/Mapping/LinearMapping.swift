@@ -40,6 +40,17 @@ extension WorkflowStateDTO {
     }
 }
 
+extension CommentDTO {
+    func toEntity() -> Comment {
+        Comment(id: id,
+                body: body,
+                url: url,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                user: user?.toEntity())
+    }
+}
+
 extension IssueDTO {
     func toEntity() -> Issue {
         Issue(id: id,

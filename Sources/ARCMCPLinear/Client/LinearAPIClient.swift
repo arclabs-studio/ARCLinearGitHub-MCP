@@ -158,6 +158,28 @@ public actor LinearAPIClient {
         }
         return issue.toEntity()
     }
+
+    // MARK: Public API — comments
+
+    public func createComment(issueID: String, body: String) async throws -> Comment {
+        let input: [String: GraphQLValue] = ["issueId": .string(issueID),
+                                             "body": .string(body)]
+        let payload = try await execute(LinearQueries.commentCreate,
+                                        variables: ["input": .object(input)],
+                                        payload: LinearCommentCreateData.self)
+        guard payload.commentCreate.success, let comment = payload.commentCreate.comment else {
+            throw LinearError(message: "Failed to create comment")
+        }
+        return comment.toEntity()
+    }
+
+    public func listComments(issueID: String, first: Int) async throws -> [Comment] {
+        let payload = try await execute(LinearQueries.commentsByIssue,
+                                        variables: ["issueId": .string(issueID),
+                                                    "first": .int(first)],
+                                        payload: LinearCommentsData.self)
+        return payload.comments.nodes.map { $0.toEntity() }
+    }
 }
 
 // MARK: - GraphQL execution
