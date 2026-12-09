@@ -113,10 +113,10 @@ private extension CommitValidator {
     static func matchPattern(_ value: String) -> ParsedCommit? {
         guard let regex = try? NSRegularExpression(pattern: NamingStandards.commitPattern) else { return nil }
         let range = NSRange(value.startIndex ..< value.endIndex, in: value)
-        guard let match = regex.firstMatch(in: value, range: range) else { return nil }
-        guard let typeRange = Range(match.range(at: 1), in: value),
-              let type = CommitType(rawValue: String(value[typeRange])) else { return nil }
-        guard let subjectRange = Range(match.range(at: 3), in: value) else { return nil }
+        guard let match = regex.firstMatch(in: value, range: range),
+              let typeRange = Range(match.range(at: 1), in: value),
+              let type = CommitType(rawValue: String(value[typeRange])),
+              let subjectRange = Range(match.range(at: 3), in: value) else { return nil }
         var scope: String?
         if match.range(at: 2).location != NSNotFound,
            let scopeRange = Range(match.range(at: 2), in: value) {
