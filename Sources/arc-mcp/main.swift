@@ -10,40 +10,46 @@ import ARCMCPModels
 import Foundation
 import Logging
 import MCP
+import ServiceLifecycle
 
 // MARK: - Entry point
 
 @main
 enum ARCMCPApp {
     static func main() async {
+        // Stdout carries JSON-RPC only; every log line goes to stderr.
+        LoggingSystem.bootstrap { label in
+            var handler = StreamLogHandler.standardError(label: label)
+            handler.logLevel = .info
+            return handler
+        }
+        let logger = Logger(label: "arc-mcp")
+
         do {
-            try await run()
+            try await run(logger: logger)
         } catch let error as MCPDomainError {
-            log(.critical, "Configuration error: \(error.message)")
+            logger.critical("Configuration error: \(error.message)")
             exit(2)
         } catch {
-            log(.critical, "Unhandled error: \(error)")
+            logger.critical("Unhandled error: \(error)")
             exit(1)
         }
     }
 
-    private static func run() async throws {
+    private static func run(logger: Logger) async throws {
         let settings = try Settings.fromEnvironment()
         let dependencies = AppDependencies.production(settings: settings)
-        let logger = Logger(label: "arc-mcp")
-        let server = Server(name: "ARCLinearGitHub-MCP",
-                            version: "1.0.0",
-                            instructions: "Linear + GitHub workflow tools for ARC Labs Studio.",
-                            capabilities: .init(tools: .init(listChanged: false)))
-        await ToolRegistry.register(on: server, dependencies: dependencies)
+        let server = await ServerFactory.makeServer(dependencies: dependencies)
         let transport = StdioTransport(logger: logger)
-        try await server.start(transport: transport)
-        await server.waitUntilCompleted()
-    }
-
-    private static func log(_ level: Logger.Level, _ message: String) {
-        var logger = Logger(label: "arc-mcp")
-        logger.logLevel = .debug
-        logger.log(level: level, "\(message)")
+        let mcpService = MCPService(server: server, transport: transport)
+        // `run()` returning (stdin EOF) is a normal exit, not a failure: shut the group down gracefully.
+        typealias ServiceConfiguration = ServiceGroupConfiguration.ServiceConfiguration
+        let serviceConfiguration = ServiceConfiguration(service: mcpService,
+                                                        successTerminationBehavior: .gracefullyShutdownGroup)
+        let configuration = ServiceGroupConfiguration(services: [serviceConfiguration],
+                                                      gracefulShutdownSignals: [.sigterm, .sigint],
+                                                      logger: logger)
+        let group = ServiceGroup(configuration: configuration)
+        try await group.run()
     }
 }
