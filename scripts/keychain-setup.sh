@@ -50,43 +50,47 @@ store_item() {
 
 setup_workspaces() {
     echo "→ Configure arclabs.linear.workspaces (multi-workspace JSON dict)" >&2
-    echo "  Enter workspace name=API_KEY pairs, one per line. Blank line to finish." >&2
-    echo "  Example: favres=lin_api_xxxxxxxxxxxx" >&2
+    echo "  A Linear API key belongs to one workspace: add one entry per workspace." >&2
+
+    # Start from the stored dict so adding or replacing one workspace keeps the others.
+    local json_body="{}"
+    if item_exists "$WORKSPACES_SVC"; then
+        json_body="$(security find-generic-password -a "$ACCOUNT" -s "$WORKSPACES_SVC" -w)"
+        if ! printf '%s' "$json_body" | python3 -c 'import json,sys; assert isinstance(json.load(sys.stdin), dict)' 2>/dev/null; then
+            echo "  ! stored $WORKSPACES_SVC is not a JSON object — refusing to overwrite it." >&2
+            return 1
+        fi
+        echo "  Kept unless you replace them: $(printf '%s' "$json_body" | python3 -c 'import json,sys; print(", ".join(sorted(json.load(sys.stdin))) or "none")')" >&2
+    fi
+    echo "  Enter a workspace name, then its key (input hidden). Blank name to finish." >&2
     echo "" >&2
 
-    local json_body=""
-    local first=1
+    local changed=0 name key
     while true; do
-        printf "  pair> " >&2
-        IFS= read -r line </dev/tty || break
-        [ -z "$line" ] && break
-        local name="${line%%=*}"
-        local key="${line#*=}"
-        if [ -z "$name" ] || [ "$name" = "$line" ] || [ -z "$key" ]; then
-            echo "  ! skipped: expected name=lin_api_…" >&2
+        printf "  workspace> " >&2
+        IFS= read -r name </dev/tty || break
+        [ -z "$name" ] && break
+        key="$(read_secret "  API key for $name (lin_api_…): ")"
+        if [ -z "$key" ]; then
+            echo "  ! empty key — skipped $name" >&2
             continue
         fi
-        # Build JSON object incrementally using Python for proper escaping.
-        if [ "$first" -eq 1 ]; then
-            json_body=$(python3 -c 'import json,sys; print(json.dumps({sys.argv[1]: sys.argv[2]}, separators=(",",":")))' "$name" "$key")
-            first=0
-        else
-            json_body=$(python3 -c '
-import json, sys
-existing = json.loads(sys.argv[1])
-existing[sys.argv[2]] = sys.argv[3]
-print(json.dumps(existing, separators=(",",":")))
-' "$json_body" "$name" "$key")
-        fi
+        # Values go through the environment, not argv, so they never show in `ps`.
+        json_body="$(printf '%s' "$json_body" | WS_NAME="$name" WS_KEY="$key" python3 -c '
+import json, os, sys
+workspaces = json.load(sys.stdin)
+workspaces[os.environ["WS_NAME"]] = os.environ["WS_KEY"]
+print(json.dumps(workspaces, separators=(",", ":")))
+')"
+        changed=1
+        echo "  ✓ $name staged" >&2
     done
 
-    if [ -z "$json_body" ]; then
-        echo "  ! no entries provided — not storing." >&2
+    if [ "$changed" -eq 0 ]; then
+        echo "  ! no changes — not storing." >&2
         return 1
     fi
 
-    # Validate before storing.
-    printf '%s' "$json_body" | python3 -c 'import json,sys; json.load(sys.stdin)' >/dev/null
     store_item "$WORKSPACES_SVC" "$json_body" "ARCLinearGitHub-MCP multi-workspace API keys (JSON dict)"
     local count
     count=$(printf '%s' "$json_body" | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))')
