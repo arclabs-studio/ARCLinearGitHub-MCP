@@ -12,7 +12,7 @@ import MCP
 
 /// Registers every MCP tool exposed by `arc-mcp` on a `Server` instance.
 public enum ToolRegistry {
-    /// All 19 tool descriptors, suitable for `ListTools` responses or static inspection.
+    /// All 21 tool descriptors, suitable for `ListTools` responses or static inspection.
     public static var allTools: [Tool] {
         LinearToolDefinitions.all + GitHubToolDefinitions.all + WorkflowToolDefinitions.all
     }

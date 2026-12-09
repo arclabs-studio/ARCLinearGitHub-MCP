@@ -23,12 +23,13 @@ and any GitHub repository in your org. Defaults come from `DEFAULT_PROJECT` and
 
 | Component | Technology |
 |---|---|
-| Language | Swift 6.0 (`.v6` language mode, strict concurrency) |
+| Language | Swift 6.2 tools (`.v6` language mode, strict concurrency, `NonisolatedNonsendingByDefault` + `InferIsolatedConformances`) |
 | Package manager | Swift Package Manager (multi-target) |
 | MCP framework | [`modelcontextprotocol/swift-sdk`](https://github.com/modelcontextprotocol/swift-sdk) 0.12.x |
 | Linear API | Hand-rolled GraphQL over `URLSession` + `Codable` |
 | GitHub API | Hand-rolled REST over `URLSession` + `Codable` |
-| Logging | `swift-log` |
+| Lifecycle | [`swift-server/swift-service-lifecycle`](https://github.com/swift-server/swift-service-lifecycle) 2.13+ (`ServiceGroup` + `MCPService`) |
+| Logging | `swift-log`, bootstrapped to stderr (`StreamLogHandler.standardError`) |
 | Tests | [Swift Testing](https://developer.apple.com/documentation/testing) |
 | Docs | DocC (`Sources/ARCMCPCore/Documentation.docc`) |
 
@@ -134,6 +135,14 @@ Rebuild after merging changes that touch the MCP surface:
 ```bash
 make build-release
 ```
+
+The binary runs `MCPService` inside a `ServiceGroup`. It exits cleanly when
+stdin reaches EOF (the client closed the pipe) or on SIGTERM / SIGINT
+(graceful shutdown stops the server). Stdout carries JSON-RPC only:
+`LoggingSystem` is bootstrapped to stderr before anything else runs, so
+never `print` to stdout. Server name, version and instructions live in
+`ServerInfo` (`Sources/ARCMCPCore/Server/`); bump `ServerInfo.version`
+on every release.
 
 The wrapper does **not** rebuild on its own. If the binary is missing or
 out of date relative to a `git pull`, the wrapper still launches the
