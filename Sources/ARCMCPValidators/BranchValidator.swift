@@ -77,9 +77,9 @@ private extension BranchValidator {
     static func matchPattern(_ value: String) -> PatternMatch? {
         guard let regex = try? NSRegularExpression(pattern: NamingStandards.branchPattern) else { return nil }
         let range = NSRange(value.startIndex ..< value.endIndex, in: value)
-        guard let match = regex.firstMatch(in: value, range: range) else { return nil }
-        guard let typeRange = Range(match.range(at: 1), in: value) else { return nil }
-        guard let descriptionRange = Range(match.range(at: 3), in: value) else { return nil }
+        guard let match = regex.firstMatch(in: value, range: range),
+              let typeRange = Range(match.range(at: 1), in: value),
+              let descriptionRange = Range(match.range(at: 3), in: value) else { return nil }
         var issueID: String?
         if match.range(at: 2).location != NSNotFound,
            let issueRange = Range(match.range(at: 2), in: value) {

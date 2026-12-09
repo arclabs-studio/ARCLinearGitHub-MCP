@@ -16,6 +16,8 @@
 --wrapcollections after-first
 --closingparen same-line
 --disable wrapMultilineStatementBraces
+# Opt-in upstream; SwiftFormat 0.64.7 enabled it by default by mistake (fixed in 0.64.8).
+--disable wrapIfStatementBodies
 
 # Imports
 --importgrouping testable-bottom
