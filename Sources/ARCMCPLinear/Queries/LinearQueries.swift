@@ -49,8 +49,8 @@ public enum LinearQueries {
     """
 
     public static let issues = """
-    query Issues($first: Int!) {
-        issues(first: $first, filter: {{FILTER}}) { nodes { \(issueFragment) } }
+    query Issues($first: Int!, $filter: IssueFilter!) {
+        issues(first: $first, filter: $filter) { nodes { \(issueFragment) } }
     }
     """
 
