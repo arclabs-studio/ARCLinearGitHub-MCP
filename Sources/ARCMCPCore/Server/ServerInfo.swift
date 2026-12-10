@@ -15,7 +15,7 @@ public enum ServerInfo {
     public static let name = "ARCLinearGitHub-MCP"
 
     /// Server version reported in `serverInfo.version`. Keep in sync with the latest release tag.
-    public static let version = "1.1.0"
+    public static let version = "1.2.0"
 
     /// Instructions sent to the client in the `initialize` result.
     public static let instructions = "Linear + GitHub workflow tools for ARC Labs Studio."

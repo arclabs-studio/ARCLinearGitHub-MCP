@@ -51,7 +51,7 @@ struct MCPServerIntegrationTests {
 
         // Then
         #expect(result.serverInfo.name == "ARCLinearGitHub-MCP")
-        #expect(result.serverInfo.version == "1.1.0")
+        #expect(result.serverInfo.version == "1.2.0")
 
         await sut.tearDown()
     }
