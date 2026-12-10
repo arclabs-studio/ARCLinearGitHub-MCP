@@ -23,12 +23,13 @@ and any GitHub repository in your org. Defaults come from `DEFAULT_PROJECT` and
 
 | Component | Technology |
 |---|---|
-| Language | Swift 6.0 (`.v6` language mode, strict concurrency) |
+| Language | Swift 6.2 tools (`.v6` language mode, strict concurrency, `NonisolatedNonsendingByDefault` + `InferIsolatedConformances`) |
 | Package manager | Swift Package Manager (multi-target) |
 | MCP framework | [`modelcontextprotocol/swift-sdk`](https://github.com/modelcontextprotocol/swift-sdk) 0.12.x |
 | Linear API | Hand-rolled GraphQL over `URLSession` + `Codable` |
 | GitHub API | Hand-rolled REST over `URLSession` + `Codable` |
-| Logging | `swift-log` |
+| Lifecycle | [`swift-server/swift-service-lifecycle`](https://github.com/swift-server/swift-service-lifecycle) 2.13+ (`ServiceGroup` + `MCPService`) |
+| Logging | `swift-log`, bootstrapped to stderr (`StreamLogHandler.standardError`) |
 | Tests | [Swift Testing](https://developer.apple.com/documentation/testing) |
 | Docs | DocC (`Sources/ARCMCPCore/Documentation.docc`) |
 
@@ -106,6 +107,50 @@ in shared `OSAllocatedUnfairLock` state. The Makefile target already does this.
 | `REQUEST_TIMEOUT` | no | Defaults to `30` seconds |
 
 \* One of `LINEAR_API_KEY` or `LINEAR_WORKSPACES` must be present.
+
+---
+
+## Launch
+
+Claude Code and Claude Desktop both reach this server through the studio
+wrapper at
+`~/Developer/ARCLabsStudio/ARCAgentStack/mcp/wrappers/arc-workflow-mcp.sh`.
+The wrapper:
+
+1. Resolves `MCP_DIR` (primary: `~/Developer/ARCLabsStudio/MCPs/ARCLinearGitHub-MCP`,
+   fallback: `~/Developer/MCPs/ARCLinearGitHub-MCP`).
+2. Reads `arclabs.linear.workspaces` (preferred) or the legacy
+   `arclabs.linear.api_key` plus `arclabs.github.pat` from macOS Keychain
+   via `security find-generic-password`. Bootstrap with
+   `scripts/keychain-setup.sh` if either entry is missing.
+3. Sources any per-repo `.arc-workflow` override file found by walking
+   `PWD` upward — schema is shell, typically just
+   `DEFAULT_PROJECT=... DEFAULT_REPO=...`.
+4. Exports `GITHUB_ORG`, `DEFAULT_PROJECT`, `DEFAULT_REPO`, and the
+   resolved Linear credentials, then `exec`s the Swift binary at
+   `$MCP_DIR/.build/release/arc-mcp`.
+
+Rebuild after merging changes that touch the MCP surface:
+
+```bash
+make build-release
+```
+
+The binary runs `MCPService` inside a `ServiceGroup`. It exits cleanly when
+stdin reaches EOF (the client closed the pipe) or on SIGTERM / SIGINT
+(graceful shutdown stops the server). Stdout carries JSON-RPC only:
+`LoggingSystem` is bootstrapped to stderr before anything else runs, so
+never `print` to stdout. Server name, version and instructions live in
+`ServerInfo` (`Sources/ARCMCPCore/Server/`); bump `ServerInfo.version`
+on every release.
+
+The wrapper does **not** rebuild on its own. If the binary is missing or
+out of date relative to a `git pull`, the wrapper still launches the
+stale build — restart Claude Code / Claude Desktop after rebuilding so
+the new binary is picked up.
+
+The Python `arc_linear_github_mcp.server` launch path has been retired;
+the wrapper now execs the Swift binary directly.
 
 ---
 

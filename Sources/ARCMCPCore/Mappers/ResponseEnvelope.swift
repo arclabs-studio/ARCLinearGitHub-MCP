@@ -52,8 +52,7 @@ public enum ResponseEnvelope {
     }
 
     private static func isErrorEnvelope(_ value: Value) -> Bool {
-        guard case let .object(dict) = value else { return false }
-        guard case let .bool(success) = dict["success"] ?? .null else { return false }
+        guard case let .object(dict) = value, case let .bool(success) = dict["success"] ?? .null else { return false }
         return !success
     }
 }

@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-09
+
+### Changed
+
+- `arc-mcp` now runs the server as `MCPService` inside a
+  `swift-service-lifecycle` `ServiceGroup`. The process exits cleanly on
+  stdin EOF or on SIGTERM / SIGINT (graceful shutdown calls
+  `Server.stop()`).
+- `LoggingSystem` is bootstrapped to stderr at `.info` before anything
+  else runs. Stdout carries JSON-RPC only.
+- Manifest: `swift-tools-version: 6.2`, `swift-sdk` floor 0.12.1,
+  `swift-log` floor 1.14.0, new `swift-service-lifecycle` 2.13.0
+  dependency. `NonisolatedNonsendingByDefault` and
+  `InferIsolatedConformances` enabled on every target.
+- Server identity moves to `ServerInfo`; `serverInfo.version` reports
+  `1.2.0` (was a stale hard-coded `1.0.0`). `ServerFactory` builds the
+  wired `Server`.
+- `.swiftformat` disables `wrapIfStatementBodies` (SwiftFormat 0.64.7
+  enabled it by default by mistake).
+
+### Added
+
+- In-memory `Client` ↔ `Server` integration tests (`initialize`,
+  `tools/list`, `tools/call`, unknown tool) and `MCPService` shutdown
+  tests (graceful shutdown + transport EOF).
+
+## [1.1.0] - 2026-05-29
+
 ### Added
 
 - `linear_create_comment` — post a Markdown comment on any Linear issue

@@ -1,6 +1,6 @@
 # ARCLinearGitHub-MCP
 
-[![Swift](https://img.shields.io/badge/Swift-6.0-orange.svg)](https://swift.org)
+[![Swift](https://img.shields.io/badge/Swift-6.2-orange.svg)](https://swift.org)
 [![Platforms](https://img.shields.io/badge/Platforms-macOS%2014+-blue.svg)](https://developer.apple.com/macos/)
 [![MCP](https://img.shields.io/badge/MCP-2025--11--25-green.svg)](https://modelcontextprotocol.io)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -50,7 +50,7 @@ arguments via `ArgumentAccess`, calls one or more closures on
 ## Requirements
 
 - macOS 14 Sonoma or later
-- Swift 6.0 toolchain (Xcode 16+)
+- Swift 6.2 toolchain (Xcode 26+)
 - Linear API token and GitHub Personal Access Token
 
 ## Installation
