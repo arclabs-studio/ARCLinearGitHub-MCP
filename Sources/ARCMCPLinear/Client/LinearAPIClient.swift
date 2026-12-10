@@ -82,14 +82,12 @@ public actor LinearAPIClient {
     // MARK: Public API — issues read
 
     public func listIssues(teamKey: String, state: String? = nil, first: Int = 50) async throws -> [Issue] {
-        var parts = ["team: { key: { eq: \"\(teamKey)\" } }"]
+        var filter: [String: GraphQLValue] = ["team": .object(["key": .object(["eq": .string(teamKey)])])]
         if let state {
-            parts.append("state: { name: { eq: \"\(state)\" } }")
+            filter["state"] = .object(["name": .object(["eq": .string(state)])])
         }
-        let filter = parts.joined(separator: ", ")
-        let interpolated = LinearQueries.issues.replacingOccurrences(of: "{{FILTER}}", with: filter)
-        let payload = try await execute(interpolated,
-                                        variables: ["first": .int(first)],
+        let payload = try await execute(LinearQueries.issues,
+                                        variables: ["first": .int(first), "filter": .object(filter)],
                                         payload: LinearIssuesData.self)
         return payload.issues.nodes.map { $0.toEntity() }
     }

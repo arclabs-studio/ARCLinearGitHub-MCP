@@ -85,7 +85,7 @@ import Testing
         StubURLProtocol.reset()
     }
 
-    @Test("listIssues sends filter substitution and maps nested labels") func listIssues() async throws {
+    @Test("listIssues sends the filter as a GraphQL variable and maps nested labels") func listIssues() async throws {
         let captured = ThreadSafeBox<Data>()
         StubURLProtocol.register { request in
             if let body = request.bodyOrStream() { captured.set(body) }
@@ -97,10 +97,27 @@ import Testing
         #expect(issues[0].identifier == "PLAT-7")
         #expect(issues[0].labels.map(\.name) == ["bug"])
         #expect(issues[0].state?.name == "In Progress")
-        let body = try #require(captured.get())
-        let bodyText = try #require(String(data: body, encoding: .utf8))
-        #expect(bodyText.contains("team: { key: { eq: \\\"PLAT\\\" } }"))
-        #expect(bodyText.contains("state: { name: { eq: \\\"In Progress\\\" } }"))
+        let request = try JSONDecoder().decode(IssuesRequestBody.self, from: #require(captured.get()))
+        #expect(request.query.contains("$filter: IssueFilter!"))
+        #expect(request.query.contains("filter: $filter"))
+        #expect(request.variables.first == 10)
+        #expect(request.variables.filter.team.key.eq == "PLAT")
+        #expect(request.variables.filter.state?.name.eq == "In Progress")
+    }
+
+    @Test("listIssues keeps quotes in user input inside the variables, not the query") func listIssuesEscapesInput()
+    async throws {
+        let captured = ThreadSafeBox<Data>()
+        StubURLProtocol.register { request in
+            if let body = request.bodyOrStream() { captured.set(body) }
+            return LinearTestHelpers.okResponse(json: Self.issuesJSON)
+        }
+        let hostile = "PLAT\" } }, id: { neq: \""
+        _ = try await LinearTestHelpers.makeClient().listIssues(teamKey: hostile)
+        let request = try JSONDecoder().decode(IssuesRequestBody.self, from: #require(captured.get()))
+        #expect(!request.query.contains(hostile))
+        #expect(request.variables.filter.team.key.eq == hostile)
+        #expect(request.variables.filter.state == nil)
     }
 
     @Test("getIssue returns nil on 404 from upstream") func getIssueNotFound() async throws {
@@ -243,6 +260,25 @@ final class ThreadSafeBox<Value: Sendable>: @unchecked Sendable {
         defer { lock.unlock() }
         return value
     }
+}
+
+/// Shape of the `issues` request body, mirroring Linear's `IssueFilter` input type.
+private struct IssuesRequestBody: Decodable {
+    struct Equals: Decodable { let eq: String }
+    struct TeamFilter: Decodable { let key: Equals }
+    struct StateFilter: Decodable { let name: Equals }
+    struct Filter: Decodable {
+        let team: TeamFilter
+        let state: StateFilter?
+    }
+
+    struct Variables: Decodable {
+        let first: Int
+        let filter: Filter
+    }
+
+    let query: String
+    let variables: Variables
 }
 
 private extension URLRequest {
