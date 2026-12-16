@@ -18,8 +18,8 @@ public enum BranchType: String, Codable, Sendable, CaseIterable, Hashable {
     case spike
     case release
 
-    /// Title-case prefix used in PR titles (e.g. `Feature/PROJ-123: …`).
+    /// Upper-case tag used in PR titles (e.g. `[FEATURE][PROJ-123] …`).
     public var pullRequestPrefix: String {
-        rawValue.prefix(1).uppercased() + rawValue.dropFirst()
+        rawValue.uppercased()
     }
 }

@@ -197,9 +197,9 @@ private extension WorkflowToolHandlers {
                                     .string("No period at the end of subject"),
                                     .string("Maximum 100 characters for first line"),
                                     .string("Use imperative mood (add, fix, update, not added, fixed, updated)")]
-        let prExamples: [Value] = [.string("Feature/PROJ-123: User Authentication"),
-                                   .string("Bugfix/PROJ-456: Login Crash Fix"),
-                                   .string("Hotfix/PROJ-789: Token Refresh Fix")]
+        let prExamples: [Value] = [.string("[FEATURE][PROJ-123] User Authentication"),
+                                   .string("[BUGFIX][PROJ-456] Login Crash Fix"),
+                                   .string("[HOTFIX][PROJ-789] Token Refresh Fix")]
         let branchNaming: Value = .object(["format": .string("<type>/<issue-id>-<description>"),
                                            "types": .array(branchTypes.map { .string($0) }),
                                            "examples": .array(branchExamples)])
@@ -207,7 +207,7 @@ private extension WorkflowToolHandlers {
                                            "types": .array(commitTypes.map { .string($0) }),
                                            "examples": .array(commitExamples),
                                            "rules": .array(commitRules)])
-        let prNaming: Value = .object(["format": .string("<Type>/<Issue-ID>: <Title>"),
+        let prNaming: Value = .object(["format": .string("[<TYPE>][<Issue-ID>] <Title>"),
                                        "examples": .array(prExamples)])
         let linearPriority: Value = .object(["1": .string("Urgent"),
                                              "2": .string("High"),
