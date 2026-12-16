@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `github_create_pr` formats the title as `[<TYPE>][<Issue-ID>] <Title>`
+  (`[FEATURE][FVRS-145] Add restaurant favorites`), or `[<TYPE>] <Title>`
+  when the branch has no issue id. The previous format was
+  `<Type>/<Issue-ID>: <Title>`. `workflow_get_conventions` reports the new
+  format, and `BranchType.pullRequestPrefix` returns the type in upper case.
+
 ## [1.2.0] - 2026-12-09
 
 ### Changed

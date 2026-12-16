@@ -59,7 +59,14 @@ struct ToolRegistryDispatchTests {
         let dict = try #require(extractDictionary(result))
         #expect(dict["branch_naming"] != nil)
         #expect(dict["commit_format"] != nil)
-        #expect(dict["pr_naming"] != nil)
+        guard case let .object(prNaming) = dict["pr_naming"] ?? .null else {
+            Issue.record("pr_naming is not an object")
+            return
+        }
+        #expect(prNaming["format"] == .string("[<TYPE>][<Issue-ID>] <Title>"))
+        #expect(prNaming["examples"] == .array([.string("[FEATURE][PROJ-123] User Authentication"),
+                                                .string("[BUGFIX][PROJ-456] Login Crash Fix"),
+                                                .string("[HOTFIX][PROJ-789] Token Refresh Fix")]))
     }
 
     @Test("workflow_validate_branch_name returns is_valid + suggestions") func validateBranchName() async throws {

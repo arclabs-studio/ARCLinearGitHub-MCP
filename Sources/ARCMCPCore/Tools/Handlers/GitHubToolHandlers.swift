@@ -136,9 +136,9 @@ enum PullRequestTitleFormatter {
         guard let branchType = validation.branchType else { return title }
         let prefix = branchType.pullRequestPrefix
         if let issueID = explicitIssueID ?? validation.issueID {
-            return "\(prefix)/\(issueID): \(title)"
+            return "[\(prefix)][\(issueID)] \(title)"
         }
-        return "\(prefix): \(title)"
+        return "[\(prefix)] \(title)"
     }
 }
 

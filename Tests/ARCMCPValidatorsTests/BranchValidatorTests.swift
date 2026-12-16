@@ -180,13 +180,13 @@ struct BranchValidatorGenerateTests {
 
 @Suite(.tags(.unit))
 struct BranchTypeMetadataTests {
-    @Test("pullRequestPrefix capitalises first letter") func pullRequestPrefix() {
-        #expect(BranchType.feature.pullRequestPrefix == "Feature")
-        #expect(BranchType.bugfix.pullRequestPrefix == "Bugfix")
-        #expect(BranchType.hotfix.pullRequestPrefix == "Hotfix")
-        #expect(BranchType.docs.pullRequestPrefix == "Docs")
-        #expect(BranchType.spike.pullRequestPrefix == "Spike")
-        #expect(BranchType.release.pullRequestPrefix == "Release")
+    @Test("pullRequestPrefix is the type in upper case") func pullRequestPrefix() {
+        #expect(BranchType.feature.pullRequestPrefix == "FEATURE")
+        #expect(BranchType.bugfix.pullRequestPrefix == "BUGFIX")
+        #expect(BranchType.hotfix.pullRequestPrefix == "HOTFIX")
+        #expect(BranchType.docs.pullRequestPrefix == "DOCS")
+        #expect(BranchType.spike.pullRequestPrefix == "SPIKE")
+        #expect(BranchType.release.pullRequestPrefix == "RELEASE")
     }
 
     @Test("allCases covers every type") func allCases() {
