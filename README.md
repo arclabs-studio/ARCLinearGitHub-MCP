@@ -175,7 +175,7 @@ Tests are organised per target:
 
 - Branches: `<type>/<issue-id>-<description>`
 - Commits: `<type>(<scope>): <subject>`
-- PRs: `<Type>/<Issue-ID>: <Title>`
+- PRs: `[<TYPE>][<Issue-ID>] <Title>` (`[<TYPE>] <Title>` when the branch has no issue id)
 
 Full reference: `workflow_get_conventions` tool, or
 `ARCMCPValidators.NamingStandards`.
